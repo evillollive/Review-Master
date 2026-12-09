@@ -3,7 +3,7 @@ name: review-master
 description: >-
   Review-Master: one skill whose jobs are reels, loaded one at a time.
   Captions (subtitles or a transcript), Download (a video or audio copy),
-  Analysis (a Word report on a video), Breakdown (how a video was made, or a
+  Analysis (a report on a video), Breakdown (how a video was made, or a
   playbook from several), Plot (a full story analysis of a film, book or
   series), and Output (formats, combined documents, delivery). Triggers
   include "Review-Master reels", "reels", "help", "what can Review-Master do",
@@ -34,12 +34,12 @@ It works with any agent that can run shell commands, on macOS, Linux or Windows.
 |---|---|---|---|
 | Captions | `reels/captions.md` | Subtitles or a transcript | yt-dlp |
 | Download | `reels/download.md` | A video or audio copy | yt-dlp, ffmpeg |
-| Analysis | `reels/analysis.md` | A Word report on a video: general (default), content summary or reference review | yt-dlp, ffmpeg, Node.js |
-| Breakdown | `reels/breakdown.md` | How a video was made, for one video or several; with several, a shared playbook | yt-dlp, ffmpeg, Node.js |
+| Analysis | `reels/analysis.md` | A report on a video: general (default), content summary or reference review | yt-dlp, ffmpeg |
+| Breakdown | `reels/breakdown.md` | How a video was made, for one video or several; with several, a shared playbook | yt-dlp, ffmpeg |
 | Plot | `reels/plot.md` | A full story analysis of a film, book or series | none |
 | Output | `reels/output.md` | Formats, combined documents, appendices, cleanup, save location and the footer, for every reel | Node.js for Word only |
 
-Every reel hands its finished work to the Output Reel. Do not deliver from inside another reel.
+Every reel hands its finished work to the Output Reel. Do not deliver from inside another reel. Every document is delivered in Markdown by default, with Word, PDF and other formats offered.
 
 ## Choosing a reel
 
@@ -53,7 +53,7 @@ The menu, one line per reel:
 > **Review-Master reels**
 > - **Captions:** subtitles or a transcript
 > - **Download:** a video or audio copy
-> - **Analysis:** a Word report on a video (general, content summary or reference review)
+> - **Analysis:** a report on a video (general, content summary or reference review)
 > - **Breakdown:** how a video was made, or a playbook from several
 > - **Plot:** a full story analysis of a film, book or series
 

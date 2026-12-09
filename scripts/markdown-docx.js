@@ -9,7 +9,8 @@
  * Supported: ATX headings (# to ####), paragraphs, **bold**, *italic*,
  * `code`, [links](url) and internal [links](#anchor), bullet and numbered
  * lists, pipe tables, fenced code blocks (kept monospaced, for ASCII
- * diagrams), block quotes and horizontal rules. A "Contents" list of
+ * diagrams), block quotes, horizontal rules, and images on a line of their
+ * own (![alt](relative/or/absolute.jpg), as written by spec_to_md.py). A "Contents" list of
  * internal links becomes clickable in Word.
  */
 
@@ -90,6 +91,12 @@ function parseBlocks(markdown) {
       blocks.push({ type: 'code', lines: body });
       continue;
     }
+    const image = /^\s*!\[([^\]]*)\]\(([^)]+)\)\s*$/.exec(line);
+    if (image) {
+      blocks.push({ type: 'image', alt: image[1], src: image[2] });
+      i += 1;
+      continue;
+    }
     const heading = HEADING_RE.exec(line);
     if (heading) {
       blocks.push({ type: 'heading', level: heading[1].length, text: heading[2] });
@@ -150,6 +157,10 @@ function parseBlocks(markdown) {
 }
 
 function buildMarkdownChildren(docx, markdown, options) {
+  const fs = require('fs');
+  const path = require('path');
+  const baseDir = (options && options.baseDir) || process.cwd();
+  const jpegSize = (options && options.jpegSize) || (() => null);
   const breakLevel = options && Number.isInteger(options.pageBreakBeforeLevel) ? options.pageBreakBeforeLevel : 0;
   let headingCount = 0;
   const {
@@ -217,6 +228,25 @@ function buildMarkdownChildren(docx, markdown, options) {
           children: [new TextRun({
             text: stripInline(block.text), bold: true, italics: false, size: headingSizes[level], font: FONT, color: headingColors[level],
           })],
+        })],
+      }));
+    } else if (block.type === 'image') {
+      const file = path.isAbsolute(block.src) ? block.src : path.join(baseDir, decodeURI(block.src));
+      if (!fs.existsSync(file)) {
+        children.push(new Paragraph({ children: [new TextRun({ text: `[missing image: ${block.src}]`, italics: true, size: 20, font: FONT })] }));
+        continue;
+      }
+      const data = fs.readFileSync(file);
+      const size = jpegSize(data) || { width: 16, height: 9 };
+      const width = Math.min(480, size.width);
+      const height = Math.round(width * size.height / size.width);
+      const type = /\.png$/i.test(file) ? 'png' : 'jpg';
+      children.push(new Paragraph({
+        keepNext: true,
+        spacing: { before: 200, after: 60 },
+        children: [new docx.ImageRun({
+          type, data, transformation: { width, height },
+          altText: { title: 'image', description: block.alt || 'image', name: 'image' },
         })],
       }));
     } else if (block.type === 'paragraph') {

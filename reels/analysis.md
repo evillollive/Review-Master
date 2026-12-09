@@ -1,12 +1,12 @@
 # Analysis Reel
 
-A Word report on one or more videos: frames, captions or a Whisper transcript, and a timestamped written analysis. Options: **general** (default), **content summary** or **reference review** (see `references/lenses.md`). A request about how a video was made goes to the Breakdown Reel instead.
+A report on one or more videos: frames, captions or a Whisper transcript, and a timestamped written analysis. Options: **general** (default), **content summary** or **reference review** (see `references/lenses.md`). A request about how a video was made goes to the Breakdown Reel instead.
 
 Contents: Needs · 1 Parse the request · 2 Ask only when needed · 3 Process each video · 4 Read the manifest · 5 Select frames · 6 Write the analysis · 7 Write the spec and hand off
 
 ## Needs
 
-`yt-dlp`, `ffmpeg`, `ffprobe` and Node.js with the `docx` module. Run the setup check in `references/setup.md` first.
+`yt-dlp`, `ffmpeg` and `ffprobe`; Node.js with the `docx` module only if the user wants Word. Run the setup check in `references/setup.md` first.
 
 ## 1. Parse the request
 
@@ -131,7 +131,7 @@ For combined multi-video docs, add an "Observations Across Videos" section cover
 
 ## 7. Write the spec and hand off
 
-Write the analysis as a JSON spec for the bundled Word builder. Do not write JavaScript at runtime. Minimal shape (the full shape is in `references/docx-spec.md`):
+Write the analysis as a JSON spec. The Output Reel turns it into Markdown (the default) and, when asked, Word through the bundled builder. Do not write JavaScript at runtime. Minimal shape (the full shape is in `references/docx-spec.md`):
 
 ```json
 {
@@ -168,7 +168,7 @@ Write the analysis as a JSON spec for the bundled Word builder. Do not write Jav
 
 Rules for the spec:
 
-- `out`: an absolute path in the folder where the document should be saved. For one video, use the manifest's `suggested_docx_name` as the file name. For a combined document, build a similar name from the videos (for example the first title slug plus `-and-2-more`) and end it with `-analysis.docx`.
+- `out`: an absolute path in the folder where the document should be saved, ending in `.docx` (the Markdown file gets the same name with `.md`). For one video, use the manifest's `suggested_docx_name` as the file name. For a combined document, build a similar name from the videos (for example the first title slug plus `-and-2-more`) and end it with `-analysis.docx`.
 - `subtitle`: name the option (for example "Content summary").
 - `source`: the original URL or local path the user gave (`manifest_lite.source`, or `manifest_lite.url` for URLs). Never a cache or download path.
 - `image_dimensions`: use `manifest_lite.docx_image_dimensions`.
@@ -180,7 +180,7 @@ Rules for the spec:
 - `frame_layout`: `"1up"` (default) or `"2up"`, settable at the top level, per video, or per section.
 - Leave out appendices here. The Output Reel adds them only if the user asks.
 
-Then hand the spec path, each video's `manifest_lite.json` path and the save folder to the Output Reel. It asks the delivery questions, builds the document, and delivers it. Word is this reel's default format.
+Then hand the spec path, each video's `manifest_lite.json` path and the save folder to the Output Reel. It asks the delivery questions, builds the document, and delivers it. Markdown is the default format.
 
 ## When something fails
 

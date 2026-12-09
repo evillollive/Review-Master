@@ -57,7 +57,7 @@ def test_every_reel_exists_and_is_linked():
 def test_menu_lists_every_reel_but_output():
     for line in ["**Captions:** subtitles or a transcript",
                  "**Download:** a video or audio copy",
-                 "**Analysis:** a Word report on a video (general, content summary or reference review)",
+                 "**Analysis:** a report on a video (general, content summary or reference review)",
                  "**Breakdown:** how a video was made, or a playbook from several",
                  "**Plot:** a full story analysis of a film, book or series"]:
         assert line in SKILL, f"menu line missing: {line}"

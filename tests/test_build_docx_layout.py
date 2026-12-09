@@ -167,3 +167,22 @@ def test_markdown_mode_reports_a_missing_file(tmp_path):
                             capture_output=True, text=True)
     assert result.returncode != 0
     assert "file not found" in result.stderr
+
+
+@needs_node_docx
+def test_markdown_mode_embeds_relative_images(tmp_path):
+    (tmp_path / "doc_frames").mkdir()
+    (tmp_path / "doc_frames" / "v1_0_03.jpg").write_bytes(TINY_JPEG)
+    md = tmp_path / "doc.md"
+    md.write_text("# **T**\n\n![A frame.](doc_frames/v1_0_03.jpg)\n\n![Gone.](doc_frames/missing.jpg)\n",
+                  encoding="utf-8")
+    out = tmp_path / "doc.docx"
+    spec = tmp_path / "spec.json"
+    spec.write_text(json.dumps({"out": str(out), "markdown": str(md)}))
+    subprocess.run(["node", str(ROOT / "scripts" / "build-docx.js"), "--spec", str(spec)], check=True,
+                   capture_output=True)
+    archive = zipfile.ZipFile(out)
+    assert any(name.startswith("word/media/") and name.endswith(".jpg") for name in archive.namelist())
+    xml = archive.read("word/document.xml").decode("utf-8")
+    assert 'descr="A frame."' in xml
+    assert "[missing image: doc_frames/missing.jpg]" in xml

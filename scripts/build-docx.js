@@ -602,6 +602,8 @@ function markdownChildren(spec) {
   if (!fs.existsSync(file)) throw new Error(`spec path validation failed:\n- markdown: file not found: ${file}`);
   return buildMarkdownChildren(docxLib, fs.readFileSync(file, 'utf-8'), {
     pageBreakBeforeLevel: spec.page_break_before_level,
+    baseDir: path.dirname(file),
+    jpegSize,
   });
 }
 

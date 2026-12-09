@@ -17,4 +17,4 @@ Then write the document with the filmmaker breakdown lens in `references/lenses.
 
 ## Hand off
 
-Hand the spec, the manifests and the save folder to the Output Reel. Word is this reel's default format.
+Hand the spec, the manifests and the save folder to the Output Reel. Markdown is the default format.

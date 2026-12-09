@@ -10,18 +10,18 @@ Contents: What arrives · 1 Ask the delivery questions · 2 Build · 3 Combine �
 |---|---|---|
 | Captions | Caption or transcript files | The files as written |
 | Download | Video or audio files and their measured details | The files as written |
-| Analysis | A Word spec (`spec.json`) and each video's `manifest_lite.json` | Word |
-| Breakdown | A Word spec and manifests; for several videos, a Markdown playbook as well | Word; the playbook in Markdown |
+| Analysis | A document spec (`spec.json`) and each video's `manifest_lite.json` | Markdown |
+| Breakdown | A document spec and manifests; for several videos, a Markdown playbook as well | Markdown |
 | Plot | One Markdown analysis per title | Markdown |
 
-Markdown is the default for any text document a reel writes. A reel that names its own format (Analysis and Breakdown name Word) keeps it. The other formats are always offered.
+Every document is delivered in Markdown by default. Word and PDF are always offered, and an Open Filmmaker Toolkit project where the content allows.
 
 ## 1. Ask the delivery questions
 
 Check saved settings first (`defaults.py --show`): accepted saved answers skip their questions. Then ask once for the whole batch, and skip any option that does not apply:
 
 > "A few delivery options:
-> 1. Format: \<the default\>, or also Word, PDF, or an Open Filmmaker Toolkit project?
+> 1. Format: Markdown, or also Word, PDF, or an Open Filmmaker Toolkit project?
 > 2. Combine these into one document with a table of contents?
 > 3. Include the contact sheet(s) as a visual appendix *inside* the document?
 > 4. Include the full transcript as an appendix *inside* the document?
@@ -40,7 +40,17 @@ Treat no answer as "no" to every option. Appendices are off by default, and ther
 
 ## 2. Build
 
-**Word from an Analysis or Breakdown spec.** Add the approved appendices to the spec (`appendix_contact_sheets`, `appendix_transcript`; see `references/docx-spec.md`), then validate, lint and build:
+**Markdown from an Analysis or Breakdown spec** (always). Add the approved appendices to the spec first (`appendix_contact_sheets`, `appendix_transcript`; see `references/docx-spec.md`), then validate and write:
+
+```bash
+python3 "${SKILL_DIR}/scripts/validate_spec_paths.py" --spec "$OUT_DIR/spec.json" &&
+python3 "${SKILL_DIR}/scripts/lint_spec_quality.py" --spec "$OUT_DIR/spec.json" &&
+python3 "${SKILL_DIR}/scripts/spec_to_md.py" --spec "$OUT_DIR/spec.json" --out "<save folder>/<name>.md"
+```
+
+The frames the document shows are copied into `<name>_frames/` beside it and linked by relative path, so cleanup cannot break the document. Deliver the folder with the file.
+
+**Word from an Analysis or Breakdown spec** (if asked). Build from the same spec, which gives the best frame layout:
 
 ```bash
 python3 "${SKILL_DIR}/scripts/validate_spec_paths.py" --spec "$OUT_DIR/spec.json" &&
@@ -89,7 +99,7 @@ Each source's first heading becomes its chapter title and its other headings mov
 
 Examples: a whole archive of Plot Reel analyses as one compendium; a Breakdown playbook followed by the analyses it was drawn from.
 
-For Word documents from the video reels, combining happens inside the spec instead: one spec with several `videos` (the Analysis Reel's "one combined document" answer).
+For the video reels, several videos can also go in one spec with several `videos` (the Analysis Reel's "one combined document" answer). Markdown documents from separate specs combine with `combine_md.py` like any other, as long as they sit in the same folder as their frame folders.
 
 ## 4. Save, clean up, deliver
 
