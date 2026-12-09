@@ -80,7 +80,7 @@ The reviewer is a separate agent from the writer, on the strongest model the env
 
 ## Fixes and the second check
 
-1. The writer fixes every ERROR and FIX and applies each SUGGEST it can support, rechecking the source for each one. It may reject a finding only with evidence (for example, the page says something different from what the reviewer quoted).
+1. The writer fixes every ERROR and FIX and applies each SUGGEST it can support, rechecking the source for each one. A reviewer's suggested wording is itself a claim: check it against the page before using it. It may reject a finding only with evidence (for example, the page says something different from what the reviewer quoted).
 2. The writer keeps a change log, `CHANGES_<Title>.md`, with one line per finding number: Fixed, Applied, or Rejected with the reason. Note renumbered sources.
 3. **Second check:** a reviewer (the same reviewer agent, or a new one) reads the change log and the revised draft and confirms that each fix landed, that no fix introduced a new error, and that `lint_plot.py` passes. It reports anything still open; the writer fixes it.
 4. **Fallback:** where no second agent can run, the same model reviews in a separate pass: finish the draft, then start the review fresh from the brief above, reading the sources again rather than relying on memory of drafting.

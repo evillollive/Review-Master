@@ -44,5 +44,5 @@ Sections in this order, with these exact level-2 headings. Headings are bold, as
 - **Nothing said twice.** Each fact lives in one section. Plot in Narrative Architecture; interpretation in the character and theme sections; production facts in Production.
 - **No filler:** no kicker lines ("Both can be true."), no "it wasn't X, it was Y", no triplets of abstractions ("shyness, drink, hope"), no meta lines about the document ("This section sets out..."), no sales adjectives (seminal, masterful, stunning).
 - **No adaptation choices.**
-- **No box office:** no grosses, rentals, admissions, ticket sales or chart positions, and no box office by euphemism ("a major commercial success", "the studio's biggest hit", "hugely profitable"). A budget, or a price paid for the rights, is fine.
+- **No box office:** no grosses, rentals, admissions, ticket sales or chart positions, and no box office by euphemism ("a major commercial success", "commercial appeal", "the studio's biggest hit", "hugely profitable"). A budget, or a price paid for the rights, is fine.
 - **Attribution:** every opinion carries a name ("Houston argued", "Ebert found"). Facts carry a citation. A critic's point that quotes someone else is attributed to the person quoted, via the critic ("Insdorf, quoted by Bamber").
