@@ -19,7 +19,7 @@ Use this page as the launch checklist and copy bank for sharing `/review-master`
 
 ### Repository
 
-- [ ] Keep the README opening concise: one-line value prop, preview image, install link.
+- [ ] Keep the README opening concise: one-line value prop, install link, the reels table.
 - [ ] Keep the latest `.skill` artifact attached to the newest GitHub release.
 - [ ] Add or confirm GitHub topics:
   - `claude-code`
