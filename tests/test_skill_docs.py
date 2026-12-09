@@ -16,7 +16,7 @@ REEL_NAMES = ["captions", "download", "analysis", "breakdown", "plot", "output"]
 
 # Wording tied to one product or one person's setup.
 ENVIRONMENT_SPECIFIC = ["Cowork", "device_bash", "computer://", "Desktop Commander", "session outputs",
-                        "Story Analysis Archive", "/Users/", "Claude/Projects"]
+                        "Story Analysis Archive", "/Users/", "Claude/Projects", "GitHub Films"]
 
 
 def _body(text: str) -> str:
