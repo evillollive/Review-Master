@@ -133,3 +133,56 @@ def test_two_up_text_is_kept_with_the_first_row_only(tmp_path):
     assert "<w:p>" in xml[first_end:second_start] or "<w:p " in xml[first_end:second_start]
     assert xml[:first_end].count("<w:tr>") == 1
     assert xml[second_start:].count("<w:tr>") == 2
+
+
+@needs_node_docx
+def test_markdown_mode_builds_headings_tables_links_and_code(tmp_path):
+    md = tmp_path / "doc.md"
+    md.write_text(
+        "# **Title**\n\nSee [the matrix](#the-matrix) and [a site](https://example.com).\n\n"
+        "## The Matrix\n\n| A | B |\n| :- | :- |\n| **x** | y [1] |\n\n"
+        "```\nACT ONE\n    │\n```\n\n- one\n- two\n\n1. Source, https://example.com\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "doc.docx"
+    spec = tmp_path / "spec.json"
+    spec.write_text(json.dumps({"out": str(out), "markdown": str(md), "page_break_before_level": 2}))
+    subprocess.run(["node", str(ROOT / "scripts" / "build-docx.js"), "--spec", str(spec)], check=True,
+                   capture_output=True)
+    xml = zipfile.ZipFile(out).read("word/document.xml").decode("utf-8")
+    assert "Title" in xml and "**" not in xml
+    assert 'w:val="Heading2"' in xml
+    assert "<w:tbl>" in xml
+    assert 'w:anchor="h_the_matrix"' in xml  # internal link to the heading's bookmark
+    assert 'w:name="h_the_matrix"' in xml
+    assert "    │" in xml  # code keeps its spaces
+    assert "w:pageBreakBefore" in xml
+
+
+@needs_node_docx
+def test_markdown_mode_reports_a_missing_file(tmp_path):
+    spec = tmp_path / "spec.json"
+    spec.write_text(json.dumps({"out": str(tmp_path / "x.docx"), "markdown": str(tmp_path / "nope.md")}))
+    result = subprocess.run(["node", str(ROOT / "scripts" / "build-docx.js"), "--spec", str(spec)],
+                            capture_output=True, text=True)
+    assert result.returncode != 0
+    assert "file not found" in result.stderr
+
+
+@needs_node_docx
+def test_markdown_mode_embeds_relative_images(tmp_path):
+    (tmp_path / "doc_frames").mkdir()
+    (tmp_path / "doc_frames" / "v1_0_03.jpg").write_bytes(TINY_JPEG)
+    md = tmp_path / "doc.md"
+    md.write_text("# **T**\n\n![A frame.](doc_frames/v1_0_03.jpg)\n\n![Gone.](doc_frames/missing.jpg)\n",
+                  encoding="utf-8")
+    out = tmp_path / "doc.docx"
+    spec = tmp_path / "spec.json"
+    spec.write_text(json.dumps({"out": str(out), "markdown": str(md)}))
+    subprocess.run(["node", str(ROOT / "scripts" / "build-docx.js"), "--spec", str(spec)], check=True,
+                   capture_output=True)
+    archive = zipfile.ZipFile(out)
+    assert any(name.startswith("word/media/") and name.endswith(".jpg") for name in archive.namelist())
+    xml = archive.read("word/document.xml").decode("utf-8")
+    assert 'descr="A frame."' in xml
+    assert "[missing image: doc_frames/missing.jpg]" in xml

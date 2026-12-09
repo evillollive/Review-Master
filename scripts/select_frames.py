@@ -231,7 +231,7 @@ def frame_signatures(paths: list[str]) -> list[bytes] | None:
     ffmpeg = resolve_tool("ffmpeg")
     if not ffmpeg or not paths:
         return None
-    fd, list_path = tempfile.mkstemp(suffix=".txt", prefix="analyze-video-frames-")
+    fd, list_path = tempfile.mkstemp(suffix=".txt", prefix="review-master-frames-")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write(_concat_list(paths))

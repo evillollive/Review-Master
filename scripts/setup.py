@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Setup / preflight for /analyze-video.
+"""Setup / preflight for /review-master.
 
 Modes:
   setup.py --check      Silent preflight. Exit 0 if ready, 2 on required deps failure.
@@ -10,10 +10,10 @@ Modes:
 
 Design:
 - Silent on success: --check exits 0 with no output when everything is ready
-  so /analyze-video does not spam "setup is complete" on every turn.
+  so /review-master does not spam "setup is complete" on every turn.
 - Idempotent: re-running the installer is safe, never clobbers existing keys
   and only appends missing ones.
-- SETUP_COMPLETE=true in ~/.config/analyze-video/.env tells us required local
+- SETUP_COMPLETE=true in ~/.config/review-master/.env tells us required local
   dependencies have been set up. Whisper keys are optional.
 - Never sudo. On macOS, auto-install via brew. Elsewhere, print exact commands.
 - Never write an API key to disk automatically, only scaffold placeholders.
@@ -30,14 +30,14 @@ from pathlib import Path
 
 
 REQUIRED_BINARIES = ["ffmpeg", "ffprobe", "yt-dlp", "node", "npm"]
-CONFIG_DIR = Path.home() / ".config" / "analyze-video"
+from paths import CACHE_ROOT, CONFIG_DIR  # noqa: E402
 CONFIG_FILE = CONFIG_DIR / ".env"
 SCRIPTS_DIR = Path(__file__).resolve().parent
 DOCX_NODE_MODULES = SCRIPTS_DIR / "node_modules" / "docx"
 # Writable per-user cache that build-docx.js falls back to (and installs into)
 # when the skill directory is read-only. setup must check here too, otherwise it
 # reports docx as "missing" even when the builder can resolve it fine.
-CACHE_NODE_MODULES = Path.home() / ".cache" / "analyze-video" / "node_modules"
+CACHE_NODE_MODULES = CACHE_ROOT / "node_modules"
 
 
 def _docx_roots() -> list[Path]:
@@ -86,10 +86,10 @@ def _docx_available() -> bool:
         except (OSError, subprocess.SubprocessError):
             pass
     return False
-ENV_TEMPLATE = """# /analyze-video API configuration
+ENV_TEMPLATE = """# /review-master API configuration
 #
 # Whisper transcription fallback, used only when yt-dlp cannot get captions
-# (or when you point /analyze-video at a local file with no subtitles).
+# (or when you point /review-master at a local file with no subtitles).
 #
 # Groq is preferred: it runs whisper-large-v3 at a fraction of OpenAI's price
 # and is faster in practice. OpenAI is the compatible fallback.
@@ -97,7 +97,7 @@ ENV_TEMPLATE = """# /analyze-video API configuration
 # Get a Groq key:    https://console.groq.com/keys
 # Get an OpenAI key: https://platform.openai.com/api-keys
 #
-# Leave both blank to disable Whisper. /analyze-video will still work, but
+# Leave both blank to disable Whisper. /review-master will still work, but
 # videos without native captions will come back frames-only.
 
 GROQ_API_KEY=
@@ -141,7 +141,7 @@ def _check_file_permissions(path: Path) -> None:
         mode = path.stat().st_mode
         if mode & 0o044:
             sys.stderr.write(
-                f"[analyze-video] WARNING: {path} is readable by other users. "
+                f"[review-master] WARNING: {path} is readable by other users. "
                 f"Run: chmod 600 {path}\n"
             )
             sys.stderr.flush()
@@ -234,7 +234,7 @@ def is_first_run() -> bool:
 
 
 def _scaffold_env() -> bool:
-    """Create ~/.config/analyze-video/.env with placeholders if missing."""
+    """Create ~/.config/review-master/.env with placeholders if missing."""
     if CONFIG_FILE.exists():
         return False
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
@@ -457,8 +457,8 @@ def _npm_install_docx(prefix: Path) -> tuple[bool, str]:
     if not pkg_json.exists():
         try:
             pkg_json.write_text(
-                '{\n  "name": "analyze-video-runtime",\n  "private": true,\n'
-                '  "description": "Runtime npm deps for the analyze-video skill builder.",\n'
+                '{\n  "name": "review-master-runtime",\n  "private": true,\n'
+                '  "description": "Runtime npm deps for the review-master skill builder.",\n'
                 '  "dependencies": {}\n}\n'
             )
         except OSError:
@@ -483,7 +483,7 @@ def _install_docx() -> tuple[bool, str]:
     """Install the npm `docx` package so `build-docx.js` can require it.
 
     Prefers the skill's own `scripts/` dir when it's writable, but falls back to
-    the per-user cache (`~/.cache/analyze-video`) when the skill directory is
+    the per-user cache (`~/.cache/review-master`) when the skill directory is
     mounted read-only. This mirrors build-docx.js's own resolution/install order
     and is what makes setup actually succeed in sandboxes instead of printing a
     deferral note and failing.
@@ -611,7 +611,7 @@ def cmd_check() -> int:
         # reason YouTube downloads break or come back at 360p.
         stale = (s.get("ytdlp") or {}).get("stale_warning")
         if stale:
-            sys.stderr.write(f"[analyze-video] note: {stale}\n")
+            sys.stderr.write(f"[review-master] note: {stale}\n")
             sys.stderr.flush()
         return 0
 
@@ -624,7 +624,7 @@ def cmd_check() -> int:
         parts.append("missing npm package: docx")
     installer = Path(__file__).resolve()
     sys.stderr.write(
-        f"[analyze-video] setup incomplete ({'; '.join(parts)}). "
+        f"[review-master] setup incomplete ({'; '.join(parts)}). "
         f"Run: python3 {installer}\n"
     )
     sys.stderr.flush()
@@ -862,7 +862,7 @@ def cmd_install() -> int:
         backend_note = "" if docx_ready else " (docx pending; see note above)"
         print(f"[setup] ready. whisper backend: {backend}{backend_note}")
         if installed_deps:
-            print("[setup] installed dependencies; /analyze-video is fully set up.")
+            print("[setup] installed dependencies; /review-master is fully set up.")
         return 0
 
     print("")
@@ -885,7 +885,7 @@ def cmd_install() -> int:
     print("    GROQ_API_KEY=...    (preferred, cheaper, faster; get one at console.groq.com/keys)")
     print("    OPENAI_API_KEY=...  (fallback; get one at platform.openai.com/api-keys)")
     print("")
-    print("  Without a key, /analyze-video still works but videos without")
+    print("  Without a key, /review-master still works but videos without")
     print("  captions come back frames-only.")
     return 0
 

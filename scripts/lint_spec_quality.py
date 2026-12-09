@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Quality linter for analyze-video spec.json content."""
+"""Quality linter for review-master spec.json content."""
 from __future__ import annotations
 
 import argparse
@@ -27,12 +27,19 @@ def lint_spec(spec: dict) -> tuple[list[str], list[str]]:
         errors.append("spec.videos must be non-empty")
         return errors, warnings
 
+    # A Breakdown playbook is organized by topic (storytelling, shot list,
+    # interview style, length), not by video: its parts need no time ranges,
+    # and a part such as "Length and pattern" may have no frames at all.
+    playbook = spec.get("kind") == "playbook"
+    if playbook and not any((s.get("frames") or []) for v in videos for s in (v.get("sections") or [])):
+        errors.append("a playbook needs example frames somewhere")
+
     for vi, video in enumerate(videos):
         sections = video.get("sections") or []
         if not sections:
             errors.append(f"videos[{vi}] has no sections")
             continue
-        if not any((section.get("frames") or []) for section in sections):
+        if not playbook and not any((section.get("frames") or []) for section in sections):
             errors.append(f"videos[{vi}] has no frames in any section")
         for si, section in enumerate(sections):
             heading = str(section.get("heading") or "")
@@ -40,10 +47,10 @@ def lint_spec(spec: dict) -> tuple[list[str], list[str]]:
             frames = section.get("frames") or []
             # Summary and closing sections (a lens's "Key points", "What to
             # borrow", "Assessment") cover the whole video and carry no frames.
-            text_only = section.get("text_only") is True
+            text_only = section.get("text_only") is True or (playbook and not frames)
             if not heading:
                 errors.append(f"videos[{vi}].sections[{si}] missing heading")
-            elif not text_only and TIMECODE_RE.search(heading) is None:
+            elif not text_only and not playbook and TIMECODE_RE.search(heading) is None:
                 warnings.append(f"videos[{vi}].sections[{si}] heading has no timestamp")
             if len(body) < 40:
                 warnings.append(f"videos[{vi}].sections[{si}] body is very short")
@@ -64,7 +71,7 @@ def lint_spec(spec: dict) -> tuple[list[str], list[str]]:
 def main() -> int:
     ap = argparse.ArgumentParser(
         prog="lint_spec_quality",
-        description="Lint content quality and structure in analyze-video spec JSON.",
+        description="Lint content quality and structure in review-master spec JSON.",
     )
     ap.add_argument("--spec", required=True, help="Absolute path to spec.json")
     args = ap.parse_args()

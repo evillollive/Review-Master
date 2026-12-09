@@ -1,1 +1,1 @@
-"""Tests for the analyze-video skill scripts."""
+"""Tests for the review-master skill scripts."""

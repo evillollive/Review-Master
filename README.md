@@ -1,35 +1,47 @@
-<img src=".claude-plugin/icon.png" alt="Analyze Video icon: a dark reel of amber frames around a play button" width="96" align="right">
+<img src=".claude-plugin/icon.png" alt="Review-Master icon: a dark reel of amber frames around a play button" width="96" align="right">
 
-# /analyze-video
+# /review-master
 
-[![CI](https://github.com/evillollive/Analyze-Video-Skill/actions/workflows/ci.yml/badge.svg)](https://github.com/evillollive/Analyze-Video-Skill/actions/workflows/ci.yml)
-[![GitHub release](https://img.shields.io/github/v/release/evillollive/Analyze-Video-Skill)](https://github.com/evillollive/Analyze-Video-Skill/releases)
+[![CI](https://github.com/evillollive/Review-Master/actions/workflows/ci.yml/badge.svg)](https://github.com/evillollive/Review-Master/actions/workflows/ci.yml)
+[![GitHub release](https://img.shields.io/github/v/release/evillollive/Review-Master)](https://github.com/evillollive/Review-Master/releases)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 
-**Paste a video link. Get a timestamped Word report with screenshots, captions, and concrete visual analysis.**
+**One skill for reviewing films and videos: captions, downloads, video reports, filmmaker breakdowns and full story analyses.**
 
-`/analyze-video` is a skill for any AI coding agent that can run shell commands (Claude Code, Codex, and others). It turns YouTube, Vimeo, TikTok, X, Twitch, and local videos into polished `.docx` reports. It uses [yt-dlp](https://github.com/yt-dlp/yt-dlp), ffmpeg, contact sheets, optional Whisper transcription, and a guarded, token-efficient frame-selection workflow. Need only the subtitles? It can also download SRT, VTT, or plain-text captions without the report, or save a verified best-quality copy of the video or just its audio.
+Review-Master is a skill for Claude and any AI agent that can run shell commands (Claude Code, Codex, and others). Its jobs are called **reels**. Ask for what you want and it loads the right one; type **Review-Master reels** to see the menu. It uses [yt-dlp](https://github.com/yt-dlp/yt-dlp), ffmpeg, contact sheets and optional Whisper transcription for video, and web research with an independent reviewer for story analysis.
 
 **[Install in 60 seconds](#install-in-60-seconds)** in the Claude app, Claude Code, Codex, or any agent that loads skills from a folder.
 
-![Preview of analyze-video contact sheet and generated report](docs/assets/demo-preview.svg)
+![Preview of review-master contact sheet and generated report](docs/assets/demo-preview.svg)
+
+## The reels
+
+| Reel | What it makes |
+| --- | --- |
+| **Captions** | Subtitles or a transcript of a video or local file (SRT, VTT, text), with no report. |
+| **Download** | A verified best-quality copy of a video, or just its audio, with no re-encoding. |
+| **Analysis** | A report on one or more videos with timestamped screenshots: general, content summary or reference review. |
+| **Breakdown** | A filmmaker's breakdown of how a video was made, or a playbook drawn from several videos (storytelling, shot list with example frames, interview style, length and pattern). |
+| **Plot** | A full story analysis of a film, book or series: characters, structure, ending, themes, production, the source and how it differs, reception, and what an adapter has to work with. Researched from sources, written by one agent and checked claim by claim by another. |
+| **Output** | Delivers any of the above: Markdown by default, Word, PDF or an Open Filmmaker Toolkit project on request, and several documents combined into one with a linked contents page. |
+
+The first time you use it, the skill shows the menu once; after that a clear request goes straight to its reel.
 
 ## Why people use it
 
-- **Video to report:** drop in a URL or local file and get a structured Word document.
-- **Screenshots included:** reports embed selected frames with descriptive captions, one per row or two-up side by side.
-- **Timestamped analysis:** transcript evidence and visuals are organized by time range.
+- **Video to report:** drop in a URL or local file and get a structured document with frames and timestamped analysis.
+- **Story analyses you can check:** every Plot Reel claim is cited to a numbered source, quotes are short and verbatim, and an independent reviewer checks at least 25 claims before you see it. A built-in lint enforces the template and the style rules (no box office figures, no adaptation choices, no filler).
+- **Several titles at once:** batch mode runs one writer and one reviewer per title in parallel, and "find kin" suggests related works from the analyses you already have.
 - **Best-quality copies:** save a verified local copy as MKV or edit-friendly MP4, or just the original audio track, with no re-encoding. Picks YouTube's higher-bitrate Premium stream when one is offered, and checks free space first.
-- **Saved defaults:** remember your usual answers (frame counts, save folder, PDF, appendices, download format) and confirm them in one question.
-- **Open Filmmaker Toolkit export:** optionally package timestamped analysis and frame references as an `.oft.json` project.
+- **Saved defaults:** remember your usual answers (frame counts, save folders, formats) and confirm them in one question.
 - **Token efficient:** contact sheets let the AI scan the whole video before reading only the important frames.
 - **Long-video ready:** runs can resume, reuse extracted frames, reuse cached downloads, and emit progress files.
 - **Accessible output:** embedded frames and contact sheets carry required alt text for screen readers.
 - **Privacy-aware:** video processing is local; audio only leaves the machine if optional Whisper fallback is enabled.
 
-Each document is named after the video plus the word `analysis` (for example `how-to-bake-bread-analysis.docx`) and records the exact source link or file path it analyzed. Before building, the skill asks whether you want contact sheets and the full transcript appended inside the document, kept as standalone files next to it, and whether you want a PDF alongside the `.docx`.
+Each video document is named after the video plus the word `analysis` (for example `how-to-bake-bread-analysis.md`) and records the exact source link or file path it analyzed. Story analyses are named `Plot_Reel_<Title>.md`.
 
-## How it works
+## How the Analysis Reel works
 
 1. **Download or resolve** the source video with yt-dlp or a local path.
 2. **Fetch captions** when available, or optionally transcribe audio with Whisper.
@@ -38,9 +50,17 @@ Each document is named after the video plus the word `analysis` (for example `ho
 5. **Select representative frames** with timestamps and chunk awareness.
 6. **Validate the docx spec** so stale frame/contact-sheet paths fail before build.
 7. **Write the analysis** from visuals plus transcript evidence.
-8. **Export a `.docx`** with embedded frames, captions, source metadata, and optional appendices/PDF.
+8. **Deliver** as Markdown with the frames beside it, or as a `.docx` with embedded frames, captions, source metadata, and optional appendices and PDF.
 
 One video or a whole batch works. Long videos are automatically chunked so the workflow stays manageable.
+
+## How the Plot Reel works
+
+1. **Inputs:** the title, which version (novel, film, remake), anything you have (a copy, a transcript link, video reviews), and where to save.
+2. **Sources:** a dialogue source where one exists, scene-by-scene essays, reference pages, reviews old and new, and video essays through the Captions Reel. Pages are read in full where possible, and the source list records which were read only through a summary.
+3. **Write** to a fixed template, citing as it goes, then run `scripts/lint_plot.py`.
+4. **Review:** a separate agent checks claims, quotes, paraphrase, style and depth against the sources and writes numbered ERROR, FIX and SUGGEST findings. The writer fixes them with a change log, and a second check confirms the fixes landed.
+5. **Deliver** through the Output Reel. The error checklist in `references/plot-review.md` grows with each new kind of mistake a reviewer finds.
 
 ## Use it from any MCP client (experimental)
 
@@ -101,7 +121,7 @@ Pick the route for where you use AI. Each one installs the same skill.
 
 ### Claude app (claude.ai or Claude desktop)
 
-1. Download `analyze-video.skill` from the [latest release](https://github.com/evillollive/Analyze-Video-Skill/releases/latest).
+1. Download `review-master.skill` from the [latest release](https://github.com/evillollive/Review-Master/releases/latest).
 2. Upload it in Claude's skill settings.
 3. Ask Claude to analyze a video. The first run checks for the tools it needs and installs what's missing.
 
@@ -112,25 +132,25 @@ To update, download the newest `.skill` file and upload it again. YouTube often 
 One command (Claude Code 2.1.275 or later):
 
 ```text
-/plugin install analyze-video --marketplace evillollive/analyze-video-skill
+/plugin install review-master --marketplace evillollive/review-master
 ```
 
 On older versions, add the marketplace first, then install:
 
 ```text
-/plugin marketplace add evillollive/Analyze-Video-Skill
-/plugin install analyze-video@Analyze-Video-Skill
+/plugin marketplace add evillollive/Review-Master
+/plugin install review-master@Review-Master
 ```
 
-To get new releases later, run `/plugin marketplace update Analyze-Video-Skill`.
+To get new releases later, run `/plugin marketplace update Review-Master`.
 
 ### Codex and other agents
 
-The `.skill` file from the [latest release](https://github.com/evillollive/Analyze-Video-Skill/releases/latest) is a zip of the skill folder, so any agent that loads skills from a folder can use the unzipped `analyze-video/` directly. Or run it from a clone of this repository (Codex reads the plugin files here):
+The `.skill` file from the [latest release](https://github.com/evillollive/Review-Master/releases/latest) is a zip of the skill folder, so any agent that loads skills from a folder can use the unzipped `review-master/` directly. Or run it from a clone of this repository (Codex reads the plugin files here):
 
 ```bash
-git clone https://github.com/evillollive/Analyze-Video-Skill.git
-cd Analyze-Video-Skill
+git clone https://github.com/evillollive/Review-Master.git
+cd Review-Master
 python3 scripts/setup.py
 ```
 
@@ -154,7 +174,7 @@ python3 scripts/setup.py --set-key groq <YOUR_KEY>
 python3 scripts/setup.py --set-key openai <YOUR_KEY>
 ```
 
-Keys are stored in `~/.config/analyze-video/.env` with owner-only permissions.
+Keys are stored in `~/.config/review-master/.env` with owner-only permissions.
 
 ## Try it
 
@@ -176,12 +196,32 @@ Just look at the 2:30 to 3:15 section of this clip.
 Save just the audio from this video to my Downloads folder.
 ```
 
+```text
+Write a full story analysis of Vertigo (1958), with the novel it came from.
+```
+
+```text
+Make a shooting playbook from these four videos.
+```
+
+```text
+Review-Master reels
+```
+
 ## What's in the box
 
 ```text
-Analyze-Video-Skill/
-├── SKILL.md                     # Core instructions an agent follows
+Review-Master/
+├── SKILL.md                     # Router: the menu, choosing a reel, setup
+├── reels/                       # One file per job, loaded only when needed
+│   ├── captions.md · download.md · analysis.md
+│   ├── breakdown.md             # Per-video breakdown and multi-video playbook
+│   ├── plot.md                  # Story analysis: sources, write, review, batch, find kin
+│   └── output.md                # Formats, combining documents, delivery
 ├── references/                  # Detail the agent reads only when needed
+│   ├── setup.md                 # Video tool preflight
+│   ├── plot-template.md         # Plot Reel structure and fixed rules
+│   ├── plot-review.md           # Writer brief, error checklist, reviewer brief
 │   ├── downloads.md             # Best-copy mode, caption options, download failures
 │   ├── environments.md          # Time limits, sandboxes, synced folders, Windows
 │   ├── docx-spec.md             # Full document spec, appendices, PDF, cleanup
@@ -191,7 +231,7 @@ Analyze-Video-Skill/
 ├── CHANGELOG.md                 # What changed and when
 ├── LICENSE                      # AGPL-3.0, always open source
 ├── commands/
-│   └── analyze-video.md         # Slash-command definition
+│   └── review-master.md         # Slash-command definition
 ├── hooks/                       # Silent plugin hooks
 ├── scripts/
 │   ├── process.py               # Main pipeline entry point
@@ -207,7 +247,12 @@ Analyze-Video-Skill/
 │   ├── env_utils.py             # Shared config reader
 │   ├── setup.py                 # First-run installer and preflight checks
 │   ├── host_env.py              # Host fingerprint and setup state helpers
-│   ├── build-docx.js            # Word document renderer
+│   ├── build-docx.js            # Word document renderer (from a spec or from Markdown)
+│   ├── markdown-docx.js         # Markdown to Word: headings, tables, links, images
+│   ├── spec_to_md.py            # Renders a report spec as Markdown with its frames
+│   ├── combine_md.py            # Combines documents with a linked contents page
+│   ├── lint_plot.py             # Plot Reel template and style checks
+│   ├── paths.py                 # Config and cache folders (moves old analyze-video ones)
 │   ├── export_oft.py            # Open Filmmaker Toolkit project exporter
 │   ├── mcp_server.py            # Optional MCP server (prepare, captions, validate, get_image)
 │   ├── select_frames.py         # Picks frames: even coverage without look-alikes, or by tile number
@@ -230,9 +275,9 @@ Everything runs locally on your machine. Here's exactly what goes where:
 **Stays on your computer:**
 
 - The video file, extracted frames, contact sheets, manifests, and final `.docx`
-- Your config at `~/.config/analyze-video/.env` with owner-only permissions
-- Downloaded source videos cached at `~/.cache/analyze-video/downloads/`
-- Whisper transcripts cached at `~/.cache/analyze-video/transcripts/`
+- Your config at `~/.config/review-master/.env` with owner-only permissions
+- Downloaded source videos cached at `~/.cache/review-master/downloads/`
+- Whisper transcripts cached at `~/.cache/review-master/transcripts/`
 
 The download cache manages itself: at the end of each run it evicts entries older than 14 days and trims total size back under 5 GB, least-recently-used first. It never removes a download an active run is using. Tune limits with `ANALYZE_VIDEO_CACHE_MAX_AGE_DAYS` and `ANALYZE_VIDEO_CACHE_MAX_GB` (set either to `0` to disable that limit), or wipe the cache with:
 

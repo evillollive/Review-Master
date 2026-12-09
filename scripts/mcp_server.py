@@ -1,4 +1,4 @@
-"""Minimal MCP server exposing analyze-video's scripts as tools.
+"""Minimal MCP server exposing review-master's scripts as tools.
 
 Each tool shells out to the existing CLI so behavior matches the skill exactly.
 Requires the optional `mcp` package (v1 API): pip install "mcp<2"
@@ -91,7 +91,7 @@ def build_server():
     except ImportError as exc:
         raise SystemExit("The MCP server needs the 'mcp' package (v1 API): pip install 'mcp<2'") from exc
 
-    server = FastMCP("analyze-video")
+    server = FastMCP("review-master")
 
     @server.tool()
     def prepare(

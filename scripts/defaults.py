@@ -4,8 +4,11 @@
 The skill asks the same questions on every run: how many frames, where to
 save, which appendices and extras, and for downloads which container and
 captions. This file stores the user's usual answers in the skill's config
-folder (``~/.config/analyze-video/defaults.json``). The agent shows them and
+folder (``~/.config/review-master/defaults.json``). The agent shows them and
 asks once whether to use them, instead of asking each question again.
+
+It also remembers whether the reel menu has been shown (``menu_shown``), so
+the full menu appears once as an introduction and not on every run.
 
     defaults.py --show                    # JSON plus a one-line summary
     defaults.py --show --duration 640     # also the frame count for a 10:40 video
@@ -13,6 +16,7 @@ asks once whether to use them, instead of asking each question again.
     defaults.py --unset pdf
     defaults.py --clear
     defaults.py --keys                    # every key and what it takes
+    defaults.py --menu-shown              # record that the reel menu was shown
 
 Nothing here is required. With no saved defaults the skill asks as before.
 """
@@ -52,6 +56,11 @@ CHOICE_KEYS = {
 PATH_KEYS = {
     "save_folder": "where analysis documents go",
     "download_folder": "where downloaded videos go",
+    "plot_folder": "where Plot Reel story analyses go",
+}
+# Bookkeeping, not answers: kept out of the summary read back to the user.
+STATE_KEYS = {
+    "menu_shown": "the reel menu has been shown once as an introduction",
 }
 
 
@@ -82,7 +91,7 @@ def _parse_bool(value: str) -> bool:
 
 def parse_value(key: str, value: str):
     """Check one ``key=value`` pair and return the value to store."""
-    if key in BOOL_KEYS:
+    if key in BOOL_KEYS or key in STATE_KEYS:
         return _parse_bool(value)
     if key in CHOICE_KEYS:
         if value not in CHOICE_KEYS[key]:
@@ -142,6 +151,7 @@ def frames_for(data: dict, duration_seconds: float | None) -> int | None:
 
 def summary(data: dict) -> str:
     """One line for the agent to read back: 'Use your usual settings: ...?'"""
+    data = {k: v for k, v in data.items() if k not in STATE_KEYS}
     if not data:
         return "No saved defaults."
     bits: list[str] = []
@@ -174,6 +184,7 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--unset", nargs="+", metavar="KEY", help="forget one or more answers")
     group.add_argument("--clear", action="store_true", help="forget all saved answers")
     group.add_argument("--keys", action="store_true", help="list every key")
+    group.add_argument("--menu-shown", action="store_true", help="record that the reel menu was shown")
     ap.add_argument("--duration", type=float, help="with --show: also give the frame count for this length")
     ap.add_argument("--file", type=Path, default=None, help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
@@ -188,8 +199,15 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{key}=/absolute/folder  ({text})")
         for band in FRAME_BANDS:
             print(f"frames.{band}=N  (frames per video, {band.replace('_', ' ')} minutes)")
+        for key, text in STATE_KEYS.items():
+            print(f"{key}=true|false  ({text})")
         return 0
     data = load(path)
+    if args.menu_shown:
+        data["menu_shown"] = True
+        save(data, path)
+        print("Recorded: the reel menu has been shown.")
+        return 0
     if args.clear:
         path.unlink(missing_ok=True)
         print("Cleared saved defaults.")
@@ -209,7 +227,12 @@ def main(argv: list[str] | None = None) -> int:
         save(data, path)
         print(summary(data))
         return 0
-    result = {"file": str(path), "defaults": data, "summary": summary(data)}
+    result = {
+        "file": str(path),
+        "defaults": data,
+        "summary": summary(data),
+        "first_use": data.get("menu_shown") is not True,
+    }
     if args.duration is not None:
         result["frames_for_duration"] = frames_for(data, args.duration)
     print(json.dumps(result, indent=2))

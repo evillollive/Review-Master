@@ -29,7 +29,7 @@ jobs:
       - name: Build .skill artifact
         run: |
           bash scripts/build-skill.sh
-          test -f dist/analyze-video.skill
+          test -f dist/review-master.skill
 
   cross-platform:
     name: Setup and end-to-end on ${{ matrix.os }}
@@ -215,7 +215,7 @@ jobs:
           node "$SKILL/scripts/build-docx.js" --spec out/spec.json
           test -f out/analysis.docx
           # docx self-installed into the writable cache because scripts was read-only.
-          test -d "$HOME/.cache/analyze-video/node_modules/docx"
+          test -d "$HOME/.cache/review-master/node_modules/docx"
           echo "integration OK"
 
       - name: Restore write permissions

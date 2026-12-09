@@ -72,3 +72,27 @@ class TestTextOnlySections:
         only_text = {"heading": "Summary", "text_only": True, "body": "Words only, and enough of them to pass."}
         errors, _ = lint_spec({"videos": [{"sections": [only_text]}]})
         assert any("no frames in any section" in e for e in errors)
+
+
+BODY = "A body long enough to pass the short-body warning in the linter."
+
+
+def test_playbook_parts_need_no_times_or_frames_each():
+    frame = {"path": "/x.jpg", "caption": "Two setups side by side."}
+    spec = {"kind": "playbook", "videos": [
+        {"title": "Shot list", "sections": [{"heading": "Talking head", "body": BODY, "frames": [frame, frame]}]},
+        {"title": "Length and pattern", "sections": [{"heading": "Target length", "body": BODY}]},
+    ]}
+    errors, warnings = lint_spec(spec)
+    assert errors == []
+    assert warnings == []
+
+
+def test_playbook_still_needs_some_frames_and_plain_specs_are_unchanged():
+    spec = {"kind": "playbook", "videos": [
+        {"title": "Length", "sections": [{"heading": "Target length", "body": BODY}]}]}
+    errors, _ = lint_spec(spec)
+    assert "a playbook needs example frames somewhere" in errors
+    spec.pop("kind")
+    errors, _ = lint_spec(spec)
+    assert any("no frames in any section" in e for e in errors)

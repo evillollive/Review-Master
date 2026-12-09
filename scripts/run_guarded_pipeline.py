@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guarded entrypoint for /analyze-video.
+"""Guarded entrypoint for /review-master.
 
 Runs preflight on the active host, executes processing, enforces frame-count
 intent, and can validate/lint/build a docx spec in one command sequence.
@@ -48,7 +48,7 @@ def _write_selection_proof(out_dir: Path, frame_count: int, selected: list[dict]
 def main() -> int:
     ap = argparse.ArgumentParser(
         prog="run_guarded_pipeline",
-        description="Guarded wrapper around setup/process/select/build for analyze-video.",
+        description="Guarded wrapper around setup/process/select/build for review-master.",
     )
     ap.add_argument("--source", required=True, help="Video URL or local file path")
     ap.add_argument("--out-dir", required=True, help="Per-video output directory")

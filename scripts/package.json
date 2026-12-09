@@ -1,7 +1,7 @@
 {
-  "name": "analyze-video-runtime",
+  "name": "review-master-runtime",
   "private": true,
-  "description": "Runtime npm deps for the analyze-video skill builder.",
+  "description": "Runtime npm deps for the review-master skill builder.",
   "dependencies": {
     "docx": "^9.14.0"
   }

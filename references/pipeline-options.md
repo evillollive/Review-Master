@@ -4,7 +4,7 @@ Reference for `process.py`. Read this when a run was interrupted, when you need 
 
 ## Saved defaults
 
-`scripts/defaults.py` stores the user's usual answers in `~/.config/analyze-video/defaults.json`, so a regular user confirms them once instead of answering every question again.
+`scripts/defaults.py` stores the user's usual answers in `~/.config/review-master/defaults.json`, so a regular user confirms them once instead of answering every question again.
 
 - `defaults.py --show` prints the saved answers as JSON with a one-line `summary`. Add `--duration <seconds>` once the video's length is known to get `frames_for_duration`, the saved frame count for that length (null if that length band has none).
 - If anything is saved, read the summary back and ask once, for example: "Use your usual settings (14 frames for a 5 to 15 minute video, PDF yes, no appendices, save to ~/Reports)?" If the user says yes, skip the questions it covers and ask only the rest. If they change something for this run, use the change without saving it, unless they ask to.
@@ -16,10 +16,12 @@ Reference for `process.py`. Read this when a run was interrupted, when you need 
 | `frames.under_2`, `frames.2_to_5`, `frames.5_to_15`, `frames.over_15` | 1 to 60 | Frames per video, by video length in minutes |
 | `output_format` | `combined`, `separate` | One document or one per video, for several videos |
 | `save_folder` | absolute folder | Where the document goes |
-| `appendix_contact_sheets`, `appendix_transcript`, `standalone_files`, `pdf`, `cleanup`, `oft_export` | `true`, `false` | The Step 7 delivery options |
-| `download.container` | `mkv`, `mp4`, `both`, `audio`, `mp3` | Download-only: the file format |
-| `download.subs` | `none`, `srt`, `srt+transcript` | Download-only: captions |
-| `download_folder` | absolute folder | Download-only: the destination |
+| `appendix_contact_sheets`, `appendix_transcript`, `standalone_files`, `pdf`, `cleanup`, `oft_export` | `true`, `false` | The Output Reel delivery options |
+| `download.container` | `mkv`, `mp4`, `both`, `audio`, `mp3` | Download Reel: the file format |
+| `download.subs` | `none`, `srt`, `srt+transcript` | Download Reel: captions |
+| `download_folder` | absolute folder | Download Reel: the destination |
+| `plot_folder` | absolute folder | Plot Reel: where story analyses go |
+| `menu_shown` | `true`, `false` | Not a question: set by `--menu-shown` after the reel menu is shown once. `--show` reports `first_use: true` until then. Kept out of the summary |
 
 A saved folder must still exist; if it doesn't, ask. Saved defaults never cover the kind of analysis, focus ranges, cookies, or accepting a copy below 720p: those are asked each time.
 
@@ -67,7 +69,7 @@ Frames are compared as 16 by 16 pixel thumbnails made by ffmpeg, which takes wel
 ## Resuming after a timeout
 `process.py` is resumable. Re-running with the same `--source` and `--out-dir` reuses any chunk whose frames are still valid (matched by an extraction signature), so an interrupted long video continues instead of restarting from zero. Each distinct set of extraction settings writes into its own `frames/<sig>/` subfolder, so a re-run never has to delete a previous run's files (which some sandboxes forbid) and stale frames can't pollute the result. Contact sheets are reused on the same terms: a sheet whose frames and tiling settings are unchanged is not re-tiled, so a resumed run skips a full ffmpeg pass per chunk. If a run is killed, check `status.json` to see where it stopped, then just re-run the same command. Pass `--force` to ignore cached output and re-download + re-extract everything.
 
-Downloaded URLs are cached once per URL under `~/.cache/analyze-video/downloads/<url-hash>/` and reused across runs, so a focused `--start`/`--end` rerun (even in a different `--out-dir`) does not re-download the whole video. The full video is always fetched, so timestamps stay correct. Pass `--force` to refresh a cached download, or `--no-download-cache` to keep the source under the out-dir instead.
+Downloaded URLs are cached once per URL under `~/.cache/review-master/downloads/<url-hash>/` and reused across runs, so a focused `--start`/`--end` rerun (even in a different `--out-dir`) does not re-download the whole video. The full video is always fetched, so timestamps stay correct. Pass `--force` to refresh a cached download, or `--no-download-cache` to keep the source under the out-dir instead.
 
 Downloads are capped to the source width the pipeline can actually use: `max(854, --resolution)` pixels, so a 16:9 video fetches a 480p stream rather than 720p and transfers roughly half to a third of the bytes without changing the extracted frames (which render at `--resolution`, 512 by default) or the document images. The cap is on width rather than height so portrait video still gets a stream wide enough for the frames. Pass `--download-max-width 0` for the best available stream, or a pixel width to set the budget yourself. A cached download recorded under a narrower budget is not reused for a wider request.
 

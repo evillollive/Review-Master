@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""/analyze-video pipeline (one video, possibly chunked).
+"""/review-master pipeline (one video, possibly chunked).
 
 Downloads the video, fetches a transcript (captions first, Whisper API as
 fallback), and processes the video in one or more chunks. Each chunk gets its
@@ -257,7 +257,7 @@ def _enforce_setup_host_match(*, allow_host_mismatch: bool) -> None:
         return
     if allow_host_mismatch:
         print(
-            "[analyze-video] WARNING: setup/process host mismatch override enabled",
+            "[review-master] WARNING: setup/process host mismatch override enabled",
             file=sys.stderr,
         )
         return
@@ -288,7 +288,7 @@ def _check_runner_timeout(
     if expected_duration_minutes is None:
         if runner_timeout_seconds <= 60:
             print(
-                "[analyze-video] WARNING: runner timeout is very short for full-video processing; "
+                "[review-master] WARNING: runner timeout is very short for full-video processing; "
                 "use a long-running host-side shell for long videos.",
                 file=sys.stderr,
             )
@@ -408,7 +408,7 @@ def _process_chunk(
     )
 
     print(
-        f"[analyze-video] chunk {chunk_index}/{chunk_count}: "
+        f"[review-master] chunk {chunk_index}/{chunk_count}: "
         f"~{chunk_target} frames at {chunk_fps:.3f} fps over "
         f"{format_time(chunk_start)} to {format_time(chunk_end)} "
         f"({chunk_duration:.1f}s)"
@@ -630,7 +630,7 @@ def _run_captions_only(args) -> int:
         raise SystemExit("--captions-only requires a URL --source")
     work = Path(args.out_dir).expanduser().resolve()
     work.mkdir(parents=True, exist_ok=True)
-    print(f"[analyze-video] captions-only: fetching subtitles for {args.source}", file=sys.stderr)
+    print(f"[review-master] captions-only: fetching subtitles for {args.source}", file=sys.stderr)
     sub = fetch_captions(
         args.source,
         work,
@@ -643,7 +643,7 @@ def _run_captions_only(args) -> int:
     transcript_file = _write_transcript_file(work, segments)
     _patch_manifest_transcript(work, segments, transcript_file)
     print(
-        f"[analyze-video] wrote {len(segments)} transcript segments",
+        f"[review-master] wrote {len(segments)} transcript segments",
         file=sys.stderr,
     )
     print(str(transcript_file) if transcript_file else "")
@@ -652,9 +652,9 @@ def _run_captions_only(args) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        prog="analyze-video",
+        prog="review-master",
         description=(
-            "Process one video for the analyze-video skill: download, frames, "
+            "Process one video for the review-master skill: download, frames, "
             "transcript, contact sheet, optional auto-chunking for long videos, "
             "and a structured manifest."
         ),
@@ -831,7 +831,7 @@ def main() -> int:
         help=(
             "Download the source into this run's out-dir instead of the shared "
             "per-user cache. By default a URL is downloaded once into "
-            "~/.cache/analyze-video/downloads/<url-hash>/ and reused across runs "
+            "~/.cache/review-master/downloads/<url-hash>/ and reused across runs "
             "(so focused reruns don't re-download), keeping full timestamps intact."
         ),
     )
@@ -868,7 +868,7 @@ def main() -> int:
 
     work = Path(args.out_dir).expanduser().resolve()
     work.mkdir(parents=True, exist_ok=True)
-    print(f"[analyze-video] working dir: {work}", file=sys.stderr)
+    print(f"[review-master] working dir: {work}", file=sys.stderr)
     _write_status(work, "starting", source=args.source)
 
     local_source = not is_url(args.source)
@@ -884,20 +884,20 @@ def main() -> int:
     # 1. Download
     download_max_width = _resolve_download_max_width(args.download_max_width, args.resolution)
     print(
-        "[analyze-video] downloading via yt-dlp..."
+        "[review-master] downloading via yt-dlp..."
         if is_url(args.source)
-        else "[analyze-video] using local file...",
+        else "[review-master] using local file...",
         file=sys.stderr,
     )
     if is_url(args.source):
         print(
             (
-                f"[analyze-video] source width budget: {download_max_width}px "
+                f"[review-master] source width budget: {download_max_width}px "
                 f"(frames render at {args.resolution}px; --download-max-width 0 "
                 "downloads the best available stream)"
             )
             if download_max_width
-            else "[analyze-video] source width budget: uncapped",
+            else "[review-master] source width budget: uncapped",
             file=sys.stderr,
         )
     _write_status(work, "downloading")
@@ -905,7 +905,7 @@ def main() -> int:
     cache_entry = download_dir if (is_url(args.source) and not args.no_download_cache) else None
     if cache_entry is not None:
         print(
-            f"[analyze-video] download cache: {download_dir} "
+            f"[review-master] download cache: {download_dir} "
             f"(reused across runs; --force to refresh, --no-download-cache to opt out)",
             file=sys.stderr,
         )
@@ -955,7 +955,7 @@ def main() -> int:
                 full_transcript_segments = parse_vtt(dl["subtitle_path"])
                 transcript_source = "captions"
             except Exception as exc:
-                print(f"[analyze-video] subtitle parse failed: {exc}", file=sys.stderr)
+                print(f"[review-master] subtitle parse failed: {exc}", file=sys.stderr)
 
         if not full_transcript_segments and not args.no_whisper:
             if args.whisper:
@@ -979,7 +979,7 @@ def main() -> int:
                 )
                 setup_py = SCRIPT_DIR / "setup.py"
                 print(
-                    f"[analyze-video] {hint}, run `python3 {setup_py}` to enable the "
+                    f"[review-master] {hint}, run `python3 {setup_py}` to enable the "
                     "Whisper fallback",
                     file=sys.stderr,
                 )
@@ -1015,13 +1015,13 @@ def main() -> int:
                         next_attempt = attempts[i + 1] if i + 1 < len(attempts) else None
                         if next_attempt:
                             print(
-                                f"[analyze-video] whisper backend '{backend}' failed: {exc}; "
+                                f"[review-master] whisper backend '{backend}' failed: {exc}; "
                                 f"falling back to '{next_attempt[0]}'",
                                 file=sys.stderr,
                             )
                         else:
                             print(
-                                f"[analyze-video] whisper failed (no more backends): {exc}",
+                                f"[review-master] whisper failed (no more backends): {exc}",
                                 file=sys.stderr,
                             )
 
@@ -1031,7 +1031,7 @@ def main() -> int:
         if not full_transcript_segments and local_source and source_url:
             try:
                 print(
-                    "[analyze-video] no transcript from local source, fetching captions from --source-url...",
+                    "[review-master] no transcript from local source, fetching captions from --source-url...",
                     file=sys.stderr,
                 )
                 sub = fetch_captions(
@@ -1044,12 +1044,12 @@ def main() -> int:
                 if full_transcript_segments:
                     transcript_source = "captions (source-url)"
                     print(
-                        f"[analyze-video] recovered {len(full_transcript_segments)} transcript segments from --source-url",
+                        f"[review-master] recovered {len(full_transcript_segments)} transcript segments from --source-url",
                         file=sys.stderr,
                     )
             except SystemExit as exc:
                 print(
-                    f"[analyze-video] source-url transcript fallback failed: {exc}",
+                    f"[review-master] source-url transcript fallback failed: {exc}",
                     file=sys.stderr,
                 )
 
@@ -1076,7 +1076,7 @@ def main() -> int:
                     content_end = suggested_end
                     trimmed = True
                     print(
-                        f"[analyze-video] trimming trailing promo/outro: dropping "
+                        f"[review-master] trimming trailing promo/outro: dropping "
                         f"{format_time(suggested_end)} to {format_time(full_duration)} "
                         f"({promo['reason']})",
                         file=sys.stderr,
@@ -1084,7 +1084,7 @@ def main() -> int:
                 else:
                     low = " (low confidence)" if promo.get("confidence") == "low" else ""
                     print(
-                        f"[analyze-video] heads up{low}: {promo['reason']} starting at "
+                        f"[review-master] heads up{low}: {promo['reason']} starting at "
                         f"{format_time(suggested_end)}. Re-run with "
                         f"--end {format_time(suggested_end)} (or --trim-static-outro) "
                         f"to skip it.",
@@ -1119,12 +1119,12 @@ def main() -> int:
 
         if chunked:
             print(
-                f"[analyze-video] auto-chunking: {len(chunk_ranges)} chunks "
+                f"[review-master] auto-chunking: {len(chunk_ranges)} chunks "
                 f"of ~{int(chunk_ranges[0][1] - chunk_ranges[0][0])}s each",
                 file=sys.stderr,
             )
             print(
-                "[analyze-video] if this run is interrupted (e.g. a timeout), just "
+                "[review-master] if this run is interrupted (e.g. a timeout), just "
                 "re-run the exact same command: completed chunks are reused and only "
                 "the unfinished one is redone (check status.json for progress).",
                 file=sys.stderr,
@@ -1142,7 +1142,7 @@ def main() -> int:
                 info["title"] = recovered_title
                 info["url"] = source_url
                 print(
-                    f"[analyze-video] recovered title from --source-url: {recovered_title}",
+                    f"[review-master] recovered title from --source-url: {recovered_title}",
                     file=sys.stderr,
                 )
         resume_hint = "Interrupted? Re-run the same command to resume from here."
@@ -1158,7 +1158,7 @@ def main() -> int:
         )
         if keyframe_interval:
             print(
-                f"[analyze-video] keyframe interval ~{keyframe_interval:.2f}s",
+                f"[review-master] keyframe interval ~{keyframe_interval:.2f}s",
                 file=sys.stderr,
             )
         jobs = _resolve_jobs(getattr(args, "jobs", None), len(chunk_ranges))
@@ -1191,7 +1191,7 @@ def main() -> int:
 
         if jobs > 1:
             print(
-                f"[analyze-video] extracting {len(chunk_ranges)} chunks "
+                f"[review-master] extracting {len(chunk_ranges)} chunks "
                 f"{jobs} at a time",
                 file=sys.stderr,
             )
@@ -1340,7 +1340,7 @@ def main() -> int:
 
         # 7. Human-readable report
         report_lines: list[str] = []
-        report_lines.append("# analyze-video: pipeline report")
+        report_lines.append("# review-master: pipeline report")
         report_lines.append("")
         report_lines.append(f"- **Source:** {args.source}")
         if info.get("title"):

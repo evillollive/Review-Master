@@ -17,7 +17,7 @@ Name the lens in the document's `subtitle` (for example "Filmmaker breakdown"), 
 
 Sections that cover the whole video and carry no frames (an opening overview or summary, "How it was built", "What to borrow", "Key points", "Open questions", "Assessment") need `"text_only": true` in the spec, or the spec check stops the build. Every video still needs frames somewhere. Write a list as one short paragraph per item (separate them with a blank line in `body`), each ending with the time it points at, for example "(0:23)".
 
-Lenses usually need more frames than the Step 2 suggestion, because every setup, graphic treatment or proof point wants one: a 3-minute film took about 15 for a filmmaker breakdown, 7 for a content summary and 8 for a reference review. Say so when you ask for the frame count.
+Lenses usually need more frames than the usual frame suggestion in the Analysis Reel, because every setup, graphic treatment or proof point wants one: a 3-minute film took about 15 for a filmmaker breakdown, 7 for a content summary and 8 for a reference review. Say so when you ask for the frame count.
 
 ## Limits that apply to every lens
 
@@ -30,7 +30,7 @@ Say these plainly in the document where they matter. Do not write around them. A
 
 ## General
 
-The default, described in Step 6 of `SKILL.md`: time-based sections, what is visible, transcript evidence, what is significant. Use it when no other lens clearly fits.
+The default, described in step 6 of the Analysis Reel: time-based sections, what is visible, transcript evidence, what is significant. Use it when no other lens clearly fits.
 
 ## Filmmaker breakdown
 
@@ -65,7 +65,7 @@ For a reader who wants what the video says without watching it.
 **Look for:**
 
 - The claims, steps, decisions and conclusions, each with a timestamp.
-- Exact quotes for the lines that matter most. Follow the caption quoting rules in Step 6.
+- Exact quotes for the lines that matter most. Follow the caption quoting rules in Analysis Reel step 6.
 - Numbers, names, dates and titles, including those that only appear on screen.
 - What is demonstrated rather than said: a product flow, a result on screen, a chart.
 

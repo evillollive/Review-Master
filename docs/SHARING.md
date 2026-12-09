@@ -1,12 +1,12 @@
-# Sharing /analyze-video
+# Sharing /review-master
 
-Use this page as the launch checklist and copy bank for sharing `/analyze-video` broadly.
+Use this page as the launch checklist and copy bank for sharing `/review-master` broadly.
 
 ## Positioning
 
 **One-liner:** Paste a video link and get a timestamped Word report with screenshots.
 
-**Short pitch:** `/analyze-video` is a Claude Code skill that turns YouTube, Vimeo, TikTok, X, Twitch, or local videos into polished `.docx` reports. It downloads or resolves the video locally, extracts frames, builds token-efficient contact sheets, uses captions or optional Whisper, and writes a concrete timestamped analysis with embedded screenshots.
+**Short pitch:** Review-Master is a skill for Claude and other AI agents for reviewing films and videos. Its reels download captions or a best-quality copy, turn YouTube, Vimeo, TikTok, X, Twitch or local videos into timestamped reports with screenshots, build filmmaker breakdowns and playbooks, and write full story analyses checked claim by claim by an independent reviewer. Markdown by default, Word and PDF on request.
 
 **Best audience:**
 - researchers summarizing long videos
@@ -80,18 +80,18 @@ Recording tips:
 ### Short social post
 
 ```text
-I built /analyze-video, a Claude Code skill that turns a video link into a timestamped Word report with screenshots.
+I built /review-master, a Claude Code skill that turns a video link into a timestamped Word report with screenshots.
 
 It uses yt-dlp + ffmpeg locally, scans contact sheets to save tokens, uses captions or optional Whisper, and exports a polished .docx.
 
 Repo + release:
-https://github.com/evillollive/Analyze-Video-Skill
+https://github.com/evillollive/Review-Master
 ```
 
 ### Technical post
 
 ```text
-New Claude Code skill: /analyze-video
+New Claude Code skill: /review-master
 
 Paste a YouTube/Vimeo/TikTok/X/Twitch/local video and get a Word report with:
 - selected screenshots
@@ -102,7 +102,7 @@ Paste a YouTube/Vimeo/TikTok/X/Twitch/local video and get a Word report with:
 
 The interesting bit is token control: the skill tiles extracted frames into contact sheets, has the model inspect those cheaply, then reads only the selected full-res frames for the final report.
 
-https://github.com/evillollive/Analyze-Video-Skill
+https://github.com/evillollive/Review-Master
 ```
 
 ### Show HN draft
@@ -110,11 +110,11 @@ https://github.com/evillollive/Analyze-Video-Skill
 ```text
 Show HN: A Claude Code skill that turns videos into Word reports
 
-I built /analyze-video, a Claude Code skill for producing timestamped .docx reports from videos. It uses yt-dlp and ffmpeg locally, pulls captions when available, optionally falls back to Whisper, extracts frames, builds contact sheets to reduce image-token cost, and embeds selected screenshots in a Word document.
+I built /review-master, a Claude Code skill for producing timestamped .docx reports from videos. It uses yt-dlp and ffmpeg locally, pulls captions when available, optionally falls back to Whisper, extracts frames, builds contact sheets to reduce image-token cost, and embeds selected screenshots in a Word document.
 
 The goal is not just "summarize a video"; it is to create a useful written deliverable with visual evidence, timestamps, and frame captions.
 
-Repo: https://github.com/evillollive/Analyze-Video-Skill
+Repo: https://github.com/evillollive/Review-Master
 ```
 
 ## Trust and safety language
