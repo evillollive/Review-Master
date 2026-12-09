@@ -1,6 +1,6 @@
 <img src=".claude-plugin/icon.png" alt="Review-Master icon: a dark reel of amber frames around a play button" width="96" align="right">
 
-# /review-master
+# Review-Master
 
 [![CI](https://github.com/evillollive/Review-Master/actions/workflows/ci.yml/badge.svg)](https://github.com/evillollive/Review-Master/actions/workflows/ci.yml)
 [![GitHub release](https://img.shields.io/github/v/release/evillollive/Review-Master)](https://github.com/evillollive/Review-Master/releases)
@@ -8,112 +8,60 @@
 
 **One skill for reviewing films and videos: captions, downloads, video reports, filmmaker breakdowns and full story analyses.**
 
-Review-Master is a skill for Claude and any AI agent that can run shell commands (Claude Code, Codex, and others). Its jobs are called **reels**. Ask for what you want and it loads the right one; type **Review-Master reels** to see the menu. It uses [yt-dlp](https://github.com/yt-dlp/yt-dlp), ffmpeg, contact sheets and optional Whisper transcription for video, and web research with an independent reviewer for story analysis.
+Review-Master is a skill for Claude and any AI agent that can run shell commands (Claude Code, Codex, and others), on macOS, Linux or Windows. Like a View-Master that holds one reel at a time, it has one job per **reel** and loads only the reel your request needs. Ask for what you want in plain words, or type **Review-Master reels** to see the menu.
 
 **[Install in 60 seconds](#install-in-60-seconds)** in the Claude app, Claude Code, Codex, or any agent that loads skills from a folder.
 
-![Preview of review-master contact sheet and generated report](docs/assets/demo-preview.svg)
-
 ## The reels
 
-| Reel | What it makes |
-| --- | --- |
-| **Captions** | Subtitles or a transcript of a video or local file (SRT, VTT, text), with no report. |
-| **Download** | A verified best-quality copy of a video, or just its audio, with no re-encoding. |
-| **Analysis** | A report on one or more videos with timestamped screenshots: general, content summary or reference review. |
-| **Breakdown** | A filmmaker's breakdown of how a video was made, or a playbook drawn from several videos (storytelling, shot list with example frames, interview style, length and pattern). |
-| **Plot** | A full story analysis of a film, book or series: characters, structure, ending, themes, production, the source and how it differs, reception, and what an adapter has to work with. Researched from sources, written by one agent and checked claim by claim by another. |
-| **Output** | Delivers any of the above: Markdown by default, Word, PDF or an Open Filmmaker Toolkit project on request, and several documents combined into one with a linked contents page. |
+| Reel | Ask for | You get |
+| --- | --- | --- |
+| [**Captions**](#captions-reel) | Subtitles or a transcript | SRT, VTT or a plain timestamped transcript of a video link or a local file. |
+| [**Download**](#download-reel) | A copy of a video or its audio | A verified best-quality file, with no re-encoding. |
+| [**Analysis**](#analysis-reel) | A report on a video | A written analysis with timestamped screenshots, for one video or several. |
+| [**Breakdown**](#breakdown-reel) | How a video was made | A filmmaker's breakdown, or a shooting playbook drawn from several videos. |
+| [**Plot**](#plot-reel) | A story analysis of a film, book or series | A researched, cited analysis checked claim by claim by a second agent. |
+| [**Output**](#output-reel) | (runs after every reel) | Markdown by default, Word, PDF or an Open Filmmaker Toolkit project on request, and several documents combined into one. |
 
-The first time you use it, the skill shows the menu once; after that a clear request goes straight to its reel.
+The first time you use it, the skill shows the menu once. After that a clear request goes straight to its reel, and a bare link with no job gets the menu so it never guesses.
 
-## Why people use it
+## Try it
 
-- **Video to report:** drop in a URL or local file and get a structured document with frames and timestamped analysis.
-- **Story analyses you can check:** every Plot Reel claim is cited to a numbered source, quotes are short and verbatim, and an independent reviewer checks at least 25 claims before you see it. A built-in lint enforces the template and the style rules (no box office figures, no adaptation choices, no filler).
-- **Several titles at once:** batch mode runs one writer and one reviewer per title in parallel, and "find kin" suggests related works from the analyses you already have.
-- **Best-quality copies:** save a verified local copy as MKV or edit-friendly MP4, or just the original audio track, with no re-encoding. Picks YouTube's higher-bitrate Premium stream when one is offered, and checks free space first.
-- **Saved defaults:** remember your usual answers (frame counts, save folders, formats) and confirm them in one question.
-- **Token efficient:** contact sheets let the AI scan the whole video before reading only the important frames.
-- **Long-video ready:** runs can resume, reuse extracted frames, reuse cached downloads, and emit progress files.
-- **Accessible output:** embedded frames and contact sheets carry required alt text for screen readers.
-- **Privacy-aware:** video processing is local; audio only leaves the machine if optional Whisper fallback is enabled.
-
-Each video document is named after the video plus the word `analysis` (for example `how-to-bake-bread-analysis.md`) and records the exact source link or file path it analyzed. Story analyses are named `Plot_Reel_<Title>.md`.
-
-## How the Analysis Reel works
-
-1. **Download or resolve** the source video with yt-dlp or a local path.
-2. **Fetch captions** when available, or optionally transcribe audio with Whisper.
-3. **Extract frames** at smart intervals.
-4. **Build contact sheets** so the AI can preview many frames cheaply.
-5. **Select representative frames** with timestamps and chunk awareness.
-6. **Validate the docx spec** so stale frame/contact-sheet paths fail before build.
-7. **Write the analysis** from visuals plus transcript evidence.
-8. **Deliver** as Markdown with the frames beside it, or as a `.docx` with embedded frames, captions, source metadata, and optional appendices and PDF.
-
-One video or a whole batch works. Long videos are automatically chunked so the workflow stays manageable.
-
-## How the Plot Reel works
-
-1. **Inputs:** the title, which version (novel, film, remake), anything you have (a copy, a transcript link, video reviews), and where to save.
-2. **Sources:** a dialogue source where one exists, scene-by-scene essays, reference pages, reviews old and new, and video essays through the Captions Reel. Pages are read in full where possible, and the source list records which were read only through a summary.
-3. **Write** to a fixed template, citing as it goes, then run `scripts/lint_plot.py`.
-4. **Review:** a separate agent checks claims, quotes, paraphrase, style and depth against the sources and writes numbered ERROR, FIX and SUGGEST findings. The writer fixes them with a change log, and a second check confirms the fixes landed.
-5. **Deliver** through the Output Reel. The error checklist in `references/plot-review.md` grows with each new kind of mistake a reviewer finds.
-
-## Use it from any MCP client (experimental)
-
-`scripts/mcp_server.py` exposes the pipeline as MCP tools: `prepare` (download, frames, transcript, contact sheets), `captions`, `validate` (spec paths and alt text) and `get_image` (return a frame or contact sheet). Building the `.docx` is not exposed yet.
-
-```bash
-pip install "mcp<2"
-python3 scripts/mcp_server.py   # stdio; point your client's MCP config at this command
+```text
+Review-Master reels
 ```
 
-## Just want the captions?
-
-Ask "download the captions for <url>" and the skill skips the report entirely. Or run it directly (only `yt-dlp` is required):
-
-```bash
-python3 scripts/captions.py --source "<url>" --out-dir ~/Downloads             # English SRT
-python3 scripts/captions.py --source "<url>" --langs es,fr --format srt,txt    # pick languages and formats
-python3 scripts/captions.py --source "<url>" --list                            # see available languages
-python3 scripts/captions.py --source clip.mp4 --format srt,txt                 # local file: its .srt/.vtt, else Whisper
+```text
+Get me English subtitles for https://youtu.be/abc
 ```
 
-Formats: `srt` (default), `vtt`, `txt` (clean timestamped transcript), or `all`. Add `--no-auto` for uploader captions only. Files are named `<title> [<id>].<lang>.<ext>`.
-
-## Just want a high-quality local copy?
-
-Ask for a download-only run to skip frames, contact sheets, and the Word report. Choose a destination, MKV (any supported source codecs), edit-friendly MP4 (H.264 + AAC streams only), or audio only, and optional captions:
-
-```bash
-python3 scripts/download.py --best \
-  --source "<url>" --out-dir ~/Downloads/video-copy \
-  --container mkv --audio-lang original --subs none \
-  --temp-dir "$HOME/dltmp"
+```text
+Save just the audio from this video to my Downloads folder.
 ```
 
-The command reports the selected streams before downloading, verifies the final codecs/resolution/fps and measured video bitrate with ffprobe, and runs a short decode test. It asks for explicit approval before downloading a result below 720p. MP4 never re-encodes video; if compatible H.264/AAC streams are unavailable, the command stops with an explanation.
+```text
+Analyze this video and write me a report: https://youtu.be/abc
+```
 
-Partial files and merges stay in `--temp-dir` until the download finishes, and only the finished file is moved to `--out-dir`, so point `--temp-dir` at a folder that is not synced by a cloud service (Dropbox, iCloud, OneDrive).
+```text
+Just look at the 2:30 to 3:15 section of this clip.
+```
 
-For audio only, use `--container audio` to save the original audio track as served (usually m4a or opus) with no re-encode, or `--container mp3` to convert to mp3 (lossy). Audio-only downloads report the measured codec, bitrate, sample rate and channels, and skip the 720p check.
+```text
+How was this video made? Break it down for me.
+```
 
-## The clever bits
+```text
+Make a shooting playbook from these four videos.
+```
 
-### Contact sheets save tokens
+```text
+Write a full story analysis of Vertigo (1958), with the novel it came from.
+```
 
-Every frame the AI reads costs tokens. Instead of reading 100+ frames individually, the skill tiles frames into contact sheets. The AI scans those overviews, picks the frames that actually matter, and only reads those at full resolution.
-
-### Accessible by default
-
-Word documents are not accessible unless someone makes them so. This skill bakes it in: every embedded frame and contact sheet carries required alt text.
-
-### Built for long videos
-
-Big videos used to time out and restart from zero. Now the skill picks up where it left off: extracted frames are reused when the source and settings have not changed (pass `--force` to redo them), each extraction config gets its own directory, and `status.json` plus `manifest_partial.json` record progress. Downloaded videos are cached once per URL and reused across runs; the cache prunes itself by age and size. Repeated end-card promos or static outros can be detected and trimmed with `--trim-static-outro`. Long videos also sample frames straight from the source's keyframes when they are spaced far enough apart to stay visually distinct, which removes most of the decoding work without changing the frames you get; `--keyframe-sampling never` turns it off. Want a faster, cheaper pass? `--quick` trims the frame budget and skips contact-sheet preview.
+```text
+Find films that share themes with the analyses in this folder.
+```
 
 ## Install in 60 seconds
 
@@ -123,9 +71,9 @@ Pick the route for where you use AI. Each one installs the same skill.
 
 1. Download `review-master.skill` from the [latest release](https://github.com/evillollive/Review-Master/releases/latest).
 2. Upload it in Claude's skill settings.
-3. Ask Claude to analyze a video. The first run checks for the tools it needs and installs what's missing.
+3. Ask for any reel, or type **Review-Master reels**. The first video job checks for the tools it needs and installs what's missing.
 
-To update, download the newest `.skill` file and upload it again. YouTube often blocks downloads from cloud computers, so if a YouTube link fails in the Claude app, see [When a site blocks the download](#when-a-site-blocks-the-download). Local files and most other sites work as usual.
+To update, download the newest `.skill` file and upload it again. YouTube often blocks downloads from cloud computers, so if a YouTube link fails in the Claude app, see [When a site blocks the download](#when-a-site-blocks-the-download). Local files and most other sites work as usual, and the Plot Reel needs no video tools at all.
 
 ### Claude Code
 
@@ -154,19 +102,19 @@ cd Review-Master
 python3 scripts/setup.py
 ```
 
-The setup script checks or installs:
+### What each reel needs
 
-- Python 3.9+
-- Node.js and npm
-- ffmpeg and ffprobe
-- yt-dlp
-- A supported JavaScript runtime (Deno or Node.js) for full-quality YouTube extraction; setup installs/checks Deno when needed.
-- the `docx` npm module used by the Word document builder
-- optional LibreOffice support if you want PDF versions
+| Reel | Tools |
+| --- | --- |
+| Captions | yt-dlp (plus a Whisper key for a local file with no subtitles) |
+| Download | yt-dlp, ffmpeg and ffprobe |
+| Analysis and Breakdown | yt-dlp, ffmpeg and ffprobe; optional Whisper key |
+| Plot | Web search and page reading, and Python for the lint check |
+| Output | Nothing extra for Markdown; Node.js and the `docx` module for Word; LibreOffice for PDF |
 
-Whisper keys are optional. Without a key, videos with native captions still get transcript-aware analysis, and captionless videos fall back to frames-only analysis.
+`python3 scripts/setup.py` checks or installs all of it: Python 3.9+, Node.js and npm, ffmpeg and ffprobe, yt-dlp, a JavaScript runtime (Deno or Node.js) for full-quality YouTube extraction, the `docx` module, and optional LibreOffice.
 
-To enable Whisper fallback for videos without captions:
+Whisper keys are optional. Without one, videos with captions still get transcript-aware analysis, and videos without captions fall back to frames only. To turn on Whisper for videos without captions:
 
 ```bash
 python3 scripts/setup.py --set-key groq <YOUR_KEY>
@@ -176,37 +124,142 @@ python3 scripts/setup.py --set-key openai <YOUR_KEY>
 
 Keys are stored in `~/.config/review-master/.env` with owner-only permissions.
 
-## Try it
+## Captions Reel
 
-Ask naturally:
+Subtitles or a transcript, with no report. Ask "download the captions for <url>", or run it directly (only `yt-dlp` is required):
 
-```text
-Analyze this video and write me a report: https://youtu.be/abc
+```bash
+python3 scripts/captions.py --source "<url>" --out-dir ~/Downloads             # English SRT
+python3 scripts/captions.py --source "<url>" --langs es,fr --format srt,txt    # pick languages and formats
+python3 scripts/captions.py --source "<url>" --list                            # see available languages
+python3 scripts/captions.py --source clip.mp4 --format srt,txt                 # local file: its .srt/.vtt, else Whisper
 ```
 
-```text
-Make a doc from these three videos with screenshots.
+Formats: `srt` (default), `vtt`, `txt` (a clean timestamped transcript), or `all`. Add `--no-auto` for uploader captions only. Files are named `<title> [<id>].<lang>.<ext>`.
+
+## Download Reel
+
+A verified local copy, with no frames or report. Choose MKV (any source codecs), edit-friendly MP4 (H.264 and AAC only), or audio only, plus optional captions:
+
+```bash
+python3 scripts/download.py --best \
+  --source "<url>" --out-dir ~/Downloads/video-copy \
+  --container mkv --audio-lang original --subs none \
+  --temp-dir "$HOME/dltmp"
 ```
 
-```text
-Just look at the 2:30 to 3:15 section of this clip.
+- **Best quality:** it picks YouTube's higher-bitrate Premium stream when one is offered and checks free space first.
+- **Verified:** it reports the chosen streams before downloading, then checks the final codecs, resolution, frame rate and measured bitrate with ffprobe and runs a short decode test. It asks before saving anything below 720p.
+- **No re-encoding:** MP4 never re-encodes video. If compatible H.264 and AAC streams are not offered, it stops and explains why.
+- **Audio only:** `--container audio` saves the original audio track as served (usually m4a or opus). `--container mp3` converts to mp3, which loses quality.
+- **Safe with synced folders:** partial files stay in `--temp-dir` until the download finishes, so point it at a folder that is not synced by a cloud service (Dropbox, iCloud, OneDrive).
+
+## Analysis Reel
+
+A report on one or more videos, from a link or a local file. Three kinds: **general** (the default), **content summary**, or **reference review**.
+
+![Preview of a Review-Master contact sheet and generated report](docs/assets/demo-preview.svg)
+
+1. **Get the video** with yt-dlp, or use the local file.
+2. **Get the words:** captions when the video has them, or a Whisper transcript if you set a key.
+3. **Extract frames** at smart intervals, and tile them into **contact sheets** so the AI can scan the whole video cheaply before reading only the frames that matter.
+4. **Pick frames** with even coverage and no look-alikes, with their timestamps.
+5. **Write the analysis** from what is seen and said, with a timestamp on each point.
+6. **Hand off** to the Output Reel.
+
+Name a range ("just 2:30 to 3:15") to look at one part, or ask for a quick pass. Long videos are split into chunks, runs can resume, and downloads are cached. Each document is named after the video plus `analysis` (for example `how-to-bake-bread-analysis.md`) and records the exact link or file it came from. How the pipeline saves time, tokens and disk: [docs/VIDEO-PIPELINE.md](docs/VIDEO-PIPELINE.md).
+
+## Breakdown Reel
+
+How a video was made: structure, coverage, camera, light, editing, graphics and voice, organized by the video's beats, with what to borrow. It uses more frames than a report, one for each setup, graphic treatment or change in look.
+
+With two or more videos, it can also build a **playbook**: a guide for the filmmaker making the next one, drawn from the set. The playbook covers storytelling, a shot list with example frames for each shot type, interview style, and length and pattern. It proposes the frames for each shot type and lets you swap them before it writes.
+
+## Plot Reel
+
+A full story analysis of a film, book or series, built from research rather than memory. No video tools needed.
+
+**What's in it:** characters (a character matrix and a section per major character), narrative structure with a diagram, the ending and how critics read it, themes, production, the source and how the adaptation differs, reception and legacy, and **what an adapter has to work with** (strong material, what is thin or missing, and real disagreements between sources). Every claim is cited to a numbered works cited list.
+
+**How it works:**
+
+1. **Inputs:** the title, which version (novel, film, remake), anything you have (a copy, a transcript link, video reviews), and where to save.
+2. **Sources:** a full dialogue source where one exists, scene-by-scene essays, reference pages, reviews old and new, and video essays through the Captions Reel. Pages are read in full where possible, and the source list says which were read only through a summary.
+3. **Write** to a fixed template, citing as it goes, then run `scripts/lint_plot.py`, which checks the template and the style rules.
+4. **Review:** a separate agent checks claims, quotes, paraphrase, style and depth against the sources (at least 25 claims) and writes numbered ERROR, FIX and SUGGEST findings. The writer fixes them with a change log, and a second check confirms the fixes landed.
+5. **Hand off** to the Output Reel.
+
+**Rules it keeps:** quotes are short and verbatim, disagreements are attributed side by side, there are no box office figures, and it describes the work without making adaptation choices for you. The reviewer's checklist in `references/plot-review.md` grows with each new kind of mistake a reviewer finds.
+
+**Several titles:** batch mode runs one writer and one reviewer per title, in parallel where the agent allows. **Find kin** reads a set of finished analyses, names the themes they share, and suggests related works to analyze next. Analyses are named `Plot_Reel_<Title>.md`.
+
+## Output Reel
+
+Every reel hands its work here, so delivery works the same way everywhere.
+
+- **Formats:** Markdown by default. Word and PDF are always offered, and an Open Filmmaker Toolkit project for Analysis and Breakdown documents, since it needs frames and timestamps.
+- **Combine:** several documents become one, each as a chapter, with a linked contents page. For example, a set of story analyses as one volume, or a playbook followed by the breakdowns it was drawn from.
+- **Accessible:** every embedded frame and contact sheet carries alt text for screen readers.
+- **Saved defaults:** it can remember your usual answers (frame counts, save folders, formats) and confirm them in one question next time.
+- **Tidy:** it cleans up working files and saves to the folder you choose.
+
+## Privacy & security
+
+Video processing runs on your own machine.
+
+**Stays on your computer:**
+
+- The video file, extracted frames, contact sheets, manifests, and the finished documents
+- Your config at `~/.config/review-master/.env` with owner-only permissions
+- Cached downloads at `~/.cache/review-master/downloads/` and cached transcripts at `~/.cache/review-master/transcripts/`, which prune themselves (details in [docs/VIDEO-PIPELINE.md](docs/VIDEO-PIPELINE.md))
+
+**Sent out only when needed:**
+
+- Extracted audio to Groq or OpenAI Whisper, only when captions are missing and you set a key
+- Web searches and page reads for the Plot Reel's research
+
+**Never by default:**
+
+- Source video upload
+- Platform login
+- Cookie access
+- Posting or account changes
+
+## Video troubleshooting
+
+### When a site blocks the download
+
+Some sites block download tools with login prompts, bot checks, age gates, members-only access, rate limits, or regional restrictions. The skill classifies those failures and gives a specific next step instead of retrying blindly. Public YouTube requests try several YouTube clients in turn. A result that comes back capped at 360p is retried, and if it is still degraded the skill stops and tells you rather than accepting it.
+
+If you can already watch the video in your own browser, you can let the skill use that session with one of yt-dlp's cookie options:
+
+```bash
+python3 scripts/process.py --source "<url>" --out-dir /tmp/video \
+  --cookies-from-browser safari
 ```
 
-```text
-Save just the audio from this video to my Downloads folder.
+or:
+
+```bash
+python3 scripts/process.py --source "<url>" --out-dir /tmp/video \
+  --cookies /path/to/cookies.txt
 ```
 
-```text
-Write a full story analysis of Vertigo (1958), with the novel it came from.
+`--cookies-from-browser` only works when yt-dlp runs on the same machine as the browser. In a sandbox or remote environment, download the video on your own computer (or screen-record it) and pass the local file. The skill does not spoof watch sessions, forge tokens, or automate hidden browser playback. If a video you downloaded yourself lost its captions, recover the transcript without downloading again:
+
+```bash
+python3 scripts/process.py --captions-only --source "<url>" --out-dir /tmp/video
 ```
 
-```text
-Make a shooting playbook from these four videos.
-```
+### Keeping yt-dlp working
 
-```text
-Review-Master reels
-```
+YouTube changes its player every few weeks, and yt-dlp usually ships a fix within days. The skill keeps up on its own:
+
+- When a download, caption fetch, or format check fails in a way an update can fix, the skill updates yt-dlp to the latest stable build and retries, then tries the nightly build. Login walls, private videos, region locks, and rate limits never trigger an update. Set `ANALYZE_VIDEO_NO_YTDLP_UPDATE=1` to turn this off.
+- `setup.py --check` notes when yt-dlp is more than 45 days old. Update by hand with `python3 scripts/setup.py --update-ytdlp` (add `--nightly` for the nightly build).
+- `python3 scripts/health_check.py` asks YouTube which formats a known 1080p video offers, without downloading, and exits non-zero if full quality is gone. Run it on the machine that does the downloads.
+
+Direct links to a media file or a stream manifest (`.mp4`, `.webm`, `.m3u8`, `.mpd` and similar) still download with ffmpeg alone when yt-dlp is missing or fails. For anything else, you can always download the video yourself and pass the local file.
 
 ## What's in the box
 
@@ -228,117 +281,39 @@ Review-Master/
 │   ├── pipeline-options.md      # Outputs, manifest fields, resuming, caching
 │   ├── oft-export.md            # Open Filmmaker Toolkit export
 │   └── lenses.md                # Filmmaker breakdown, content summary, reference review
-├── CHANGELOG.md                 # What changed and when
-├── LICENSE                      # AGPL-3.0, always open source
-├── commands/
-│   └── review-master.md         # Slash-command definition
-├── hooks/                       # Silent plugin hooks
 ├── scripts/
-│   ├── process.py               # Main pipeline entry point
-│   ├── captions.py              # Standalone caption/subtitle downloader (SRT/VTT/TXT), URLs or local files
-│   ├── defaults.py              # Saved answers to the skill's questions
+│   ├── process.py               # Video pipeline entry point
+│   ├── captions.py              # Caption and transcript downloader, URLs or local files
 │   ├── download.py              # Download logic, format choice, failure classification
 │   ├── ytdlp.py                 # The one place that talks to yt-dlp; update-and-retry policy
-│   ├── health_check.py          # Checks YouTube still offers full quality (no download)
-│   ├── cache_utils.py           # Self-pruning download + transcript caches
 │   ├── frames.py                # Frame extraction and contact sheets
-│   ├── transcribe.py            # VTT parser and deduper
-│   ├── whisper.py               # Groq/OpenAI Whisper client
-│   ├── env_utils.py             # Shared config reader
-│   ├── setup.py                 # First-run installer and preflight checks
-│   ├── host_env.py              # Host fingerprint and setup state helpers
-│   ├── build-docx.js            # Word document renderer (from a spec or from Markdown)
+│   ├── select_frames.py         # Picks frames: even coverage without look-alikes, or by tile number
+│   ├── transcribe.py · whisper.py  # Caption parsing and the Whisper client
+│   ├── lint_plot.py             # Plot Reel template and style checks
+│   ├── build-docx.js            # Word renderer (from a spec or from Markdown)
 │   ├── markdown-docx.js         # Markdown to Word: headings, tables, links, images
 │   ├── spec_to_md.py            # Renders a report spec as Markdown with its frames
 │   ├── combine_md.py            # Combines documents with a linked contents page
-│   ├── lint_plot.py             # Plot Reel template and style checks
-│   ├── paths.py                 # Config and cache folders (moves old analyze-video ones)
 │   ├── export_oft.py            # Open Filmmaker Toolkit project exporter
+│   ├── defaults.py              # Saved answers to the skill's questions
+│   ├── setup.py                 # First-run installer and preflight checks
+│   ├── health_check.py          # Checks YouTube still offers full quality (no download)
 │   ├── mcp_server.py            # Optional MCP server (prepare, captions, validate, get_image)
-│   ├── select_frames.py         # Picks frames: even coverage without look-alikes, or by tile number
-│   ├── validate_spec_paths.py   # Fails fast on stale/missing asset paths
-│   ├── lint_spec_quality.py     # Spec structure/content quality guard
-│   ├── run_guarded_pipeline.py  # Orchestrates setup, process, selection, and build gates
+│   ├── run_guarded_pipeline.py  # Runs setup, process, selection and build with checks between
+│   ├── validate_spec_paths.py · lint_spec_quality.py  # Report spec checks
+│   ├── cache_utils.py · paths.py · env_utils.py · host_env.py  # Caches, folders, config
 │   └── build-skill.sh           # Packages the .skill bundle
+├── commands/review-master.md    # Slash-command definition
+├── hooks/                       # Silent plugin hooks
+├── templates/caption_guide.md   # Style guide for frame captions
 ├── docs/
-│   ├── SHARING.md               # Launch/share checklist and copy
-│   └── assets/demo-preview.svg  # Lightweight visual preview
-├── tests/                       # parsing, math, setup, guardrail, and security tests
-└── templates/
-    └── caption_guide.md         # Writing style guide for frame captions
+│   ├── VIDEO-PIPELINE.md        # Caching, long videos, download sizing, MCP server
+│   ├── MANUAL-WORKFLOW.md       # Running the scripts by hand
+│   └── SHARING.md               # Launch and share checklist
+├── tests/                       # Parsing, setup, guardrail, lint and security tests
+├── CHANGELOG.md                 # What changed and when
+└── LICENSE                      # AGPL-3.0, always open source
 ```
-
-## Privacy & security
-
-Everything runs locally on your machine. Here's exactly what goes where:
-
-**Stays on your computer:**
-
-- The video file, extracted frames, contact sheets, manifests, and final `.docx`
-- Your config at `~/.config/review-master/.env` with owner-only permissions
-- Downloaded source videos cached at `~/.cache/review-master/downloads/`
-- Whisper transcripts cached at `~/.cache/review-master/transcripts/`
-
-The download cache manages itself: at the end of each run it evicts entries older than 14 days and trims total size back under 5 GB, least-recently-used first. It never removes a download an active run is using. Tune limits with `ANALYZE_VIDEO_CACHE_MAX_AGE_DAYS` and `ANALYZE_VIDEO_CACHE_MAX_GB` (set either to `0` to disable that limit), or wipe the cache with:
-
-```bash
-python3 scripts/setup.py --clear-cache
-```
-
-If a download is interrupted (a runner timeout, a dropped connection, or `Ctrl-C`), re-running the exact same command picks up where it stopped instead of re-fetching the whole video. Pass `--force` to discard the partial data and start the download over.
-
-Downloads are also sized to what the pipeline actually uses. Frames are rendered at `--resolution` pixels wide (512 by default) and embedded in the document at roughly 640 pixels, so any source pixels beyond that are downloaded and then thrown away by the scaler. `process.py` caps the source **width** yt-dlp selects at `max(854, --resolution)`, which on a 16:9 video means a 480p stream instead of 720p: roughly half to a third of the bytes, with no visible change to the frames or the document. Capping on width rather than height is what keeps portrait video honest, since a 9:16 clip needs a taller stream to reach the same frame width. Sites that do not report format widths are unaffected. Pass `--download-max-width 0` to fetch the best available stream, or a specific pixel width to set your own budget; a cached download made under a narrower budget is never reused for a wider request.
-
-Transcripts are cached too, because transcribing is the most expensive non-download step: it decodes the whole video's audio, uploads it, and pays for a Whisper API call. A repeat run on the same video and range reuses the stored result and skips all three. Entries are keyed by the source file's identity plus the requested range and backend/model, so a re-downloaded or edited video always re-transcribes. They are tiny, so they are kept for 90 days (`ANALYZE_VIDEO_TRANSCRIPT_CACHE_MAX_AGE_DAYS`, `0` to disable) and cleared by `--clear-cache` along with the downloads. Use `--force` to re-transcribe and overwrite the entry, or `--no-download-cache` to keep a run fully self-contained.
-
-**Sent to an API only when needed:**
-
-- Extracted audio to Groq or OpenAI Whisper, only when captions are missing and you configured a key
-
-**Never by default:**
-
-- Source video upload
-- Platform login
-- Cookie access
-- Posting or account mutation
-
-### When a site blocks the download
-
-Some sites block unauthenticated download tools with login prompts, bot checks, age gates, members-only access, rate limits, or regional restrictions. The skill classifies those failures and gives a specific next step instead of repeatedly retrying. Public YouTube requests use JS-enabled `default,web_safari,tv` clients first, then fall back to `android,ios,web` and yt-dlp's own defaults. Detected SABR-only or unexpectedly capped 360p results are retried; if still degraded, the skill stops and reports the quality issue instead of silently accepting it. `setup.py` checks for Deno or Node.js and requests yt-dlp's EJS challenge scripts.
-
-If you can already watch the video in your own browser and want the skill to use that authorized session, retry with one of yt-dlp's cookie options:
-
-```bash
-python3 scripts/process.py --source "<url>" --out-dir /tmp/video \
-  --cookies-from-browser safari
-```
-
-or:
-
-```bash
-python3 scripts/process.py --source "<url>" --out-dir /tmp/video \
-  --cookies /path/to/cookies.txt
-```
-
-The skill should not spoof watch sessions, forge tokens, or automate hidden browser playback to bypass bot detection. If browser cookies are not appropriate, download or screen-record the video yourself and pass the local file path.
-
-Note that `--cookies-from-browser` only works when yt-dlp runs on the same machine and OS as the browser. If you're running the skill in a sandbox or remote environment, it cannot read your local browser cookie store, so run the download host-side and pass the resulting local file. If you already downloaded a video this way and it lost captions, recover the transcript without re-downloading:
-
-```bash
-python3 scripts/process.py --captions-only --source "<url>" --out-dir /tmp/video
-```
-
-### Keeping yt-dlp working
-
-YouTube changes its player every few weeks, and yt-dlp usually ships a fix within days. The skill keeps up on its own:
-
-- Every yt-dlp call goes through `scripts/ytdlp.py`, so the rest of the skill never depends on how yt-dlp is installed or invoked.
-- When a download, caption fetch, or format check fails in a way an update can fix (a broken signature or challenge, a missing format, or a 360p-only result), the skill updates yt-dlp to the latest stable build and retries, then tries the nightly build if that wasn't enough. Login walls, private videos, region locks, and rate limits never trigger an update, since updating can't fix them. Set `ANALYZE_VIDEO_NO_YTDLP_UPDATE=1` to turn this off.
-- `setup.py --check` notes when the installed yt-dlp is more than 45 days old. Update by hand with `python3 scripts/setup.py --update-ytdlp` (add `--nightly` for the nightly build).
-- Each download's `.source.json` records the yt-dlp version and JavaScript runtime that produced it.
-- `python3 scripts/health_check.py` asks YouTube which formats a known 1080p video offers, without downloading, and exits non-zero if full quality is gone. Run it from the machine that does the downloads, since cloud servers are often blocked by YouTube's bot check.
-
-Direct links to a media file or an HLS/DASH manifest (`.mp4`, `.webm`, `.m3u8`, `.mpd`, etc.) still download with ffmpeg alone when yt-dlp is missing or fails. For anything else, the fallback is always available: download the video yourself and pass the local file path.
 
 ## Contributing
 

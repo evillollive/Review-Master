@@ -2,6 +2,11 @@
 
 All notable changes to Review-Master (called `/analyze-video` before 2.0.0) are documented here.
 
+## [Unreleased]
+
+### Changed
+- **README rewritten around the reels:** a reels table, examples for every reel, what each reel needs, and a section per reel (Captions, Download, Analysis, Breakdown, Plot, Output). The video pipeline's caching, long-video and download-sizing details and the MCP server moved to `docs/VIDEO-PIPELINE.md`.
+
 ## [2.0.0] - 2026-12-09
 
 The skill is now **Review-Master**, and its jobs are **reels**: Captions, Download, Analysis, Breakdown, Plot and Output. A short router loads only the reel a request needs. Two reels are new: the Plot Reel writes full story analyses checked by an independent reviewer, and the Breakdown Reel turns one or several videos into a filmmaker's breakdown or playbook. Every reel now delivers Markdown by default, with Word, PDF and the Open Filmmaker Toolkit offered.
