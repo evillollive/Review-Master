@@ -28,7 +28,21 @@ Gather in this order, and use each kind that exists:
 5. **Video reviews and essays,** through the Captions Reel. If YouTube blocks the download from a cloud machine and the agent can use a browser, read the transcript from the video page instead.
 6. **The work itself,** through the Analysis Reel, if the user has a copy.
 
-Note for each source whether you read it in full. Check that sources are independent before counting them as support (`references/plot-review.md`, writer step 2).
+If no dialogue source turns up after a search of subtitle and transcript sites, skip step 1 and say so in the method note. A published screenplay is a draft: cite it for what was written ("in the screenplay"), never as proof of what is on screen, and list the names it changes under Open questions.
+
+Check that sources are independent before counting them as support (`references/plot-review.md`, writer step 2).
+
+### Reading the pages
+
+Read each page in full where you can, in this order:
+
+1. **The raw page**, through a fetch or download that returns the text itself.
+2. **A browser,** where the agent can use one: open the page and take its text. Browser text tools can stop near 50,000 characters, so trim the page to the article, or read it in parts. Settle any site permission before the research starts, because a prompt nobody answers drops the source. Check the byline and date lines, which summaries often lose.
+3. **A summary tool,** only when neither of the above reaches the page. Ask for the exact phrase you need rather than the whole sentence (some tools cap a quote near 125 characters), and note the date of the stored copy the tool reports, which can predate the live page.
+
+Mark each source in the source list as read in full or only through a summary. Take a direct quote only from a page read in full or from an exact string the tool returned. When a stored copy and the live page disagree, cite a third source for the point.
+
+Record one access date for the run, and the stored-copy date beside any source that has one.
 
 ## 3. Write
 
@@ -41,6 +55,8 @@ python3 "${SKILL_DIR}/scripts/lint_plot.py" "<working folder>/Plot_Reel_<Title>.
 ```
 
 and fixes every ERROR. Warnings are judgment calls: a long word count, or a source that seems to supply two quotes, is fixed or explained.
+
+Then the writer rereads its own draft against its notes once, before the reviewer sees it: every "no source names X" is checked against every source, every Open question is checked to be a real disagreement, and every citation is checked to carry its sentence.
 
 ## 4. Review and fix
 
@@ -58,7 +74,9 @@ Move the final analysis to the save folder and hand it to the Output Reel with: 
 
 ## Batch mode
 
-For several titles, run one writer and one reviewer per title, in parallel where the environment allows. Each title goes through every step on its own; one title's sources are never cited in another's analysis. Report progress per title, and hand all of them to the Output Reel together, which can offer to combine them.
+For several titles, run one writer and one reviewer per title, in parallel where the environment allows. Each title goes through every step on its own; one title's sources are never cited in another's analysis.
+
+Parallel agents can share a scratch folder. Give each title its own working folder and file names that carry the title (`rebecca/rebecca_sources.md`), and check that each file's heading names its title before it is copied to the save folder. In one test run, two writers used the same scratch file name and one title's source list overwrote another's. Report progress per title, and hand all of them to the Output Reel together, which can offer to combine them.
 
 ## Find kin
 

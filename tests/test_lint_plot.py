@@ -95,6 +95,13 @@ def test_box_office_is_an_error():
     assert any("box office" in e for e in report["errors"])
 
 
+def test_box_office_by_euphemism_is_an_error():
+    for phrase in ("It was a major commercial success", "It was the studio's biggest hit",
+                   "It was hugely profitable", "It became the top-grossing film of 1946"):
+        report = _lint(GOOD.replace("Ebert praised it [1]", phrase + " [1]"))
+        assert any("box office" in e for e in report["errors"]), phrase
+
+
 def test_dashes_used_as_dashes_are_errors_but_number_ranges_are_not():
     assert _lint(GOOD)["errors"] == []  # 1940–1944 and the diagram's -- are fine
     report = _lint(GOOD.replace("She boards a train [1].", "She boards a train — alone [1]."))
@@ -142,6 +149,24 @@ def test_matrix_columns_diagram_and_adapter_parts():
 def test_novel_section_is_optional_but_placed():
     without = GOOD.replace("## **The Novel and How the Film Differs**\n\nThe novel came first [1].\n\n", "")
     assert _lint(without)["errors"] == []
+
+
+def test_renamed_source_section_is_checked_and_placed():
+    renamed = GOOD.replace("## **The Novel and How the Film Differs**", "## **The 1965 Film and How the Remake Differs**")
+    assert _lint(renamed)["errors"] == []
+    block = "## **The Novel and How the Film Differs**\n\nThe novel came first [1].\n\n"
+    moved = GOOD.replace(block, "").replace("## **Reception and Legacy**",
+                                           block.replace("The Novel", "The Play") + "## **Reception and Legacy**")
+    assert _lint(moved)["errors"] == []
+    misplaced = GOOD.replace(block, "").replace("## **Production**",
+                                               block.replace("The Novel", "The Play") + "## **Production**")
+    assert any("out of order" in e for e in _lint(misplaced)["errors"])
+
+
+def test_quote_cited_later_in_its_paragraph_counts_against_that_source():
+    text = GOOD.replace("Ebert praised it [1]",
+                        'Ebert called it "a cold and clever machine". He also found it "far too long for its story" [1]')
+    assert any("[1] seems to supply" in w for w in _lint(text)["warnings"])
 
 
 def test_filler_word_count_and_file_name_warnings():

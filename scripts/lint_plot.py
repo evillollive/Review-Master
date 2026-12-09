@@ -30,6 +30,9 @@ REQUIRED_SECTIONS = [
     "What an Adapter Has to Work With",
 ]
 NOVEL_SECTION = "The Novel and How the Film Differs"
+# The source section may be renamed for other source forms ("The Play and How
+# the Film Differs", "The 1965 Film and How the Remake Differs").
+SOURCE_SECTION = re.compile(r"^The .+ and How the .+ Differs$")
 MATRIX_COLUMNS = ["Character", "Actor", "Standing", "Key trait", "Purpose in the story"]
 ADAPTER_PARTS = ["Strong material", "Thin or missing", "Open questions in the sources"]
 WORDS_MIN, WORDS_MAX = 3500, 5000
@@ -42,7 +45,11 @@ WORKS_ENTRY = re.compile(r"^\s*(\d+)\.\s+(.*)$")
 QUOTE = re.compile(r"[\"“]([^\"“”\n]+?)[\"”]")
 BOX_OFFICE = re.compile(
     r"\b(box[- ]office|grossed|grosses|gross(?:ing)? (?:of|over|\$)|admissions|"
-    r"(?:worldwide|domestic|us|north american|theatrical) rentals|ticket sales|opening weekend)\b",
+    r"(?:worldwide|domestic|us|north american|theatrical) rentals|ticket sales|opening weekend|"
+    # Box office by euphemism: no figure, but still a statement about takings.
+    r"commercial (?:success|hit|failure|flop|disappointment)|(?:highest|top)[- ]grossing|"
+    r"(?:big|bigger|biggest|huge|major|smash|surprise) (?:box[- ]office )?hit|"
+    r"(?:hugely |highly |very |most )?profitable|money[- ]?maker)\b",
     re.IGNORECASE,
 )
 FILLER = [
@@ -101,8 +108,9 @@ def lint(text: str, path: Path | None = None) -> dict:
     level2 = [(n, title) for n, level, title in headings if level == 2]
     titles = [title for _, title in level2]
     expected = list(REQUIRED_SECTIONS)
-    if NOVEL_SECTION in titles:
-        expected.insert(expected.index("Reception and Legacy"), NOVEL_SECTION)
+    source_section = next((t for t in titles if SOURCE_SECTION.match(t)), None)
+    if source_section:
+        expected.insert(expected.index("Reception and Legacy"), source_section)
     for name in expected:
         if name not in titles:
             errors.append(f"missing section: ## {name}")
@@ -207,7 +215,8 @@ def lint(text: str, path: Path | None = None) -> dict:
             rest = line[m.end():]
             sentence_end = re.search(r"[.!?](?:\s|$)", rest)
             window = rest[:sentence_end.end()] if sentence_end else rest
-            cite = CITATION.search(window)
+            # A quote cited later in its paragraph still counts against that source.
+            cite = CITATION.search(window) or CITATION.search(rest)
             if cite and words >= 3:
                 source = cited_numbers(cite.group(1))[0]
                 quotes_by_source[source] = quotes_by_source.get(source, 0) + 1

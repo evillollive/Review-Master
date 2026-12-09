@@ -6,15 +6,15 @@ The Plot Reel writes with one agent and checks with another. Give the writer the
 
 Give the writer: the title and version, the user's materials, the save folder, `plot-template.md`, the error checklist below, and these instructions.
 
-1. Research in the source order in `reels/plot.md`. Keep a source list as you go: URL, author, title, publication, date, access date, and whether you read the page in full or only a summary of it.
+1. Research in the source order in `reels/plot.md`, reading pages as "Reading the pages" there describes. Keep a source list as you go, saved as `SOURCES.md` beside the draft under a heading that names the title: one row per source with number, author (or "unsigned" only after checking the byline line), title, publication, date, access date, URL, and whether you read it in full or only through a summary, and any part of the page you could not reach (a credits tab, a second page). Below the table, list pages consulted but not cited, pages that failed to load, and which sources copy or summarize which.
 2. Before writing, check independence: a page that copies another (a synopsis site that rewords Wikipedia, programme notes that reprint a review) is one source, not two. Cite the original; cite the copy only for what it adds, and say so in the method note.
 3. Draft to the template. Cite as you write, from the page itself, not from memory of it.
 4. Run `python3 "${SKILL_DIR}/scripts/lint_plot.py" <draft>` and fix every ERROR before handing over.
-5. Hand over the draft and the source list.
+5. Reread the draft once against your notes (`reels/plot.md`, step 3), then hand over the draft and the source list.
 
 ## Error checklist
 
-Mistakes found in the first reviewed draft (17 ERROR, 21 FIX, 12 SUGGEST on 50 findings). Check each before handing over.
+Mistakes found in the first reviewed draft (17 ERROR, 21 FIX, 12 SUGGEST on 50 findings) and in a batch of seven reviewed drafts that followed. Check each before handing over.
 
 **Sources and citations**
 - **A misreading treated as a conflict in the sources.** Before writing "sources disagree", reread both. Two places that do not contradict each other (an Alpine village and a studio flat) are not a conflict.
@@ -26,9 +26,32 @@ Mistakes found in the first reviewed draft (17 ERROR, 21 FIX, 12 SUGGEST on 50 f
 - **Spans, dates and sequences the source does not give.** "For twenty years", "at once", "on the eve of": check each against the page.
 - **Tentative claims presented as certain.** If the source says "probably" or explains it is an assumption, keep the hedge.
 - **The opposite of what the source says.** Reread every "X compares A to B" to confirm it is a comparison and not a contrast.
+- **The wrong person acting or speaking in a scene.** The beat is right but a different character says it, does it, or hears it. Check who does what, to whom, and where; count events (one killing, not two).
+- **Passive wording given a named agent.** "He was thrown from the train" does not say who threw him.
+- **A synopsis source used as the default citation** for details it does not contain. Each detail needs the source that has it.
+- **A citation dropped onto a sentence another source supports.** A figure or a scene from source A cited to source B.
+- **Two synopses run together** where they disagree about the same beat. Pick one and cite it, or list the disagreement.
+- **A reputation reported by a source turned into that critic's verdict.** "Still considered a classic" is not "Fuller calls it a classic".
+- **A headline, an interviewer's question or narration, or a blogger's own narration given to the person interviewed or quoted.** An anecdote belongs to the person who recalled it, via the critic who reports it.
+- **A critic's uncertain memory or hedge turned into fact.** "Am I right that I saw it at a drive-in?" is not a drive-in viewing. A dialogue hedge ("I must have struck her") is not narrated fact.
+- **A maker's or critic's timing ignored.** A remark made ten years earlier is not a present view; a critic who wrote before a poll is not reacting to it.
+- **A critic's aside about something else quoted as a claim about the work**, or a critic's image moved to a different point in their argument.
+- **A familiar description of a scene credited to a source that describes it differently.**
+- **The wrong identity for a page or excerpt.** Check who is speaking and when (an interview excerpt can be from a different interviewer and year than the famous one).
+- **"No source names X" without checking every source**, including every tab of a multi-tab page (credits tabs), sidebars such as a cast block, and the same authors' other papers. Summary tools and page-text tools miss these; search the whole page.
+- **A byline or date called missing when the page has one.** Summary tools drop them; check the byline line on the page. Take a byline from the article, not a related-articles box.
+- **An actor's name read as a character's name**, for example "a judge (Paul Everton)".
+- **Screenplay-draft beats stated as on-screen fact.** A draft is cited for what was written.
+- **A summary-tool result thrown out as garbled without checking.** Check it against the page or a second source first.
+- **Dead or redirecting URLs.** Open each Works cited link before handing over.
+- **A source list that belongs to another title.** Check that `SOURCES.md` names the title and matches Works cited.
 
 **Content**
-- **Character names that vary between sources.** Use the credits; list the variants under Open questions.
+- **Character names that vary between sources.** Use the credits; list the variants under Open questions, but not a one-letter typo in one source given an invented reason.
+- **False Open questions.** Each must be a real disagreement between sources on a fact. Not one: a misreading; one source's plain error or slip when the others agree; one source's silence; a figure of speech; two different events read as conflicting dates (a preview and a premiere, second-unit and principal shooting); a critic's claim the film itself settles; a point the draft itself calls compatible. A settled fact (an award) is checked against a primary list, not left hedged.
+- **"Thin or missing" claims that a cited source fills.**
+- **Comparison rows that invent differences.** Check that the source does not share the trait before listing it as a change.
+- **Box office by euphemism:** "a major commercial success", "the studio's biggest hit", "hugely profitable" are box office claims.
 - **Missing supporting cast and minor characters** (police, family, witnesses), including credited roles the synopses never mention.
 - **Unsupported claims about influence or comparison** ("has been compared to it ever since"). Cite who made the comparison.
 - **Self-contradiction between sections**, for example two different places where the motive is revealed.
@@ -52,7 +75,8 @@ The reviewer is a separate agent from the writer, on the strongest model the env
    - **ERROR:** wrong, unsupported, or contradicted by the sources.
    - **FIX:** misattributed, overstated, close paraphrase, a style rule broken.
    - **SUGGEST:** missing material that would make the analysis stronger, with its source.
-7. Open with the method (which sources were read in full, which only through a summary tool, how many claims were checked) and the counts per label. Save as `REVIEW_<Title>.md` in a working folder, not beside the finished analyses.
+7. Use the reading order in `reels/plot.md` ("Reading the pages"): in testing, reviewers who read pages in full in a browser found errors the writers' summary reads had missed.
+8. Open with the method (which sources were read in full, which only through a summary tool, how many claims were checked) and the counts per label. Save as `REVIEW_<Title>.md` in a working folder, not beside the finished analyses.
 
 ## Fixes and the second check
 
