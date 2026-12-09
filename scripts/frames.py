@@ -614,7 +614,7 @@ def extract(
     )
     if plan:
         print(
-            f"[analyze-video] extracting {target_frames} frames in {len(plan)} "
+            f"[review-master] extracting {target_frames} frames in {len(plan)} "
             f"parallel sub-ranges",
             file=sys.stderr,
         )
@@ -623,7 +623,7 @@ def extract(
         )
         if frame_files is None:
             print(
-                "[analyze-video] parallel extraction did not produce a complete "
+                "[review-master] parallel extraction did not produce a complete "
                 "frame set; redoing this range in a single pass",
                 file=sys.stderr,
             )
@@ -936,7 +936,7 @@ def make_contact_sheet(
         import tempfile
 
         frame_paths = _list_frames(frames_dir)
-        work = Path(tempfile.mkdtemp(prefix="analyze-video-labels-"))
+        work = Path(tempfile.mkdtemp(prefix="review-master-labels-"))
         try:
             labels_list = work / "labels.txt"
             frames_list = work / "frames.txt"

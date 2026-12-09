@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export an analyze-video spec as an Open Filmmaker Toolkit project."""
+"""Export an review-master spec as an Open Filmmaker Toolkit project."""
 
 import argparse
 import json

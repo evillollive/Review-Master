@@ -62,7 +62,7 @@ When setup installs yt-dlp or Deno into a per-user folder that is not on `PATH`,
 
 ## Read-only skill folder
 
-Some environments mount the skill folder read-only. Do not try to `npm install` into `${SKILL_DIR}/scripts`. The document builder installs the `docx` module into the per-user cache (`~/.cache/analyze-video/node_modules`) instead. See `docx-spec.md` if the module still cannot be found.
+Some environments mount the skill folder read-only. Do not try to `npm install` into `${SKILL_DIR}/scripts`. The document builder installs the `docx` module into the per-user cache (`~/.cache/review-master/node_modules`) instead. See `docx-spec.md` if the module still cannot be found.
 
 ## Older Python
 

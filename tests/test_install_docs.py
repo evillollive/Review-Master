@@ -24,8 +24,8 @@ def test_readme_install_lines_match_manifests():
     marketplace = _load("marketplace.json")["name"]
     plugin = _load("plugin.json")["name"]
     expected = [
-        f"/plugin install {plugin} --marketplace evillollive/analyze-video-skill",
-        "/plugin marketplace add evillollive/Analyze-Video-Skill",
+        f"/plugin install {plugin} --marketplace evillollive/review-master",
+        "/plugin marketplace add evillollive/Review-Master",
         f"/plugin install {plugin}@{marketplace}",
         f"/plugin marketplace update {marketplace}",
     ]

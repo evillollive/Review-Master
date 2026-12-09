@@ -74,7 +74,7 @@ def validate_spec_paths(spec_path: Path) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(
         prog="validate_spec_paths",
-        description="Validate referenced file paths in an analyze-video spec JSON.",
+        description="Validate referenced file paths in a Review-Master spec JSON.",
     )
     ap.add_argument("--spec", required=True, help="Absolute path to spec.json")
     args = ap.parse_args()

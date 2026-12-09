@@ -66,3 +66,23 @@ def test_keys_lists_everything(capsys):
     out = capsys.readouterr().out
     for key in ("pdf=", "oft_export=", "download.container=", "save_folder=", "frames.over_15="):
         assert key in out
+
+
+def test_menu_shown_is_tracked_once_and_kept_out_of_summary(tmp_path, capsys):
+    _run(tmp_path, "--show")
+    assert json.loads(capsys.readouterr().out)["first_use"] is True
+    _run(tmp_path, "--menu-shown")
+    capsys.readouterr()
+    _run(tmp_path, "--show")
+    out = json.loads(capsys.readouterr().out)
+    assert out["first_use"] is False
+    assert out["defaults"] == {"menu_shown": True}
+    assert out["summary"] == "No saved defaults."
+
+
+def test_plot_folder_is_a_path_key(tmp_path, capsys):
+    folder = tmp_path / "Archive"
+    _run(tmp_path, "--set", f"plot_folder={folder}")
+    assert f"plot folder {folder}" in capsys.readouterr().out
+    with pytest.raises(SystemExit):
+        _run(tmp_path, "--set", "plot_folder=relative/path")

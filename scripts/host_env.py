@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 
-CONFIG_DIR = Path.home() / ".config" / "analyze-video"
+from paths import CONFIG_DIR  # noqa: E402
 SETUP_STATE_FILE = CONFIG_DIR / "setup_state.json"
 
 

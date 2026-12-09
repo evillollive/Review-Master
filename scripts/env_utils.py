@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared .env file reader for the analyze-video skill.
+"""Shared .env file reader for the review-master skill.
 
 Provides a single implementation of .env parsing used by both setup.py and
 whisper.py so the logic doesn't drift out of sync.
@@ -16,7 +16,7 @@ from pathlib import Path
 # A module flag rather than inline os.name checks, so tests can flip it.
 _IS_WINDOWS = os.name == "nt"
 
-CONFIG_DIR = Path.home() / ".config" / "analyze-video"
+from paths import CONFIG_DIR  # noqa: E402
 CONFIG_FILE = CONFIG_DIR / ".env"
 
 

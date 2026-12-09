@@ -31,7 +31,7 @@ GROQ_MODEL = "whisper-large-v3"
 OPENAI_ENDPOINT = "https://api.openai.com/v1/audio/transcriptions"
 OPENAI_MODEL = "whisper-1"
 
-CONFIG_DIR = Path.home() / ".config" / "analyze-video"
+from paths import CONFIG_DIR  # noqa: E402
 CONFIG_FILE = CONFIG_DIR / ".env"
 MAX_WHISPER_AUDIO_BYTES = 24 * 1024 * 1024
 
@@ -230,7 +230,7 @@ def _post_whisper(endpoint: str, api_key: str, model: str, audio_path: Path) -> 
         # Groq sits behind Cloudflare; the default `Python-urllib/3.x` UA
         # trips WAF rule 1010 (403) before auth even runs. Any non-default
         # UA clears it; we identify honestly.
-        "User-Agent": "analyze-video-skill/2.0 (+claude-code; python-urllib)",
+        "User-Agent": "review-master/2.0 (+claude-code; python-urllib)",
     }
 
     context = ssl.create_default_context()
@@ -261,7 +261,7 @@ def _post_whisper(endpoint: str, api_key: str, model: str, audio_path: Path) -> 
 
             if attempt < MAX_ATTEMPTS - 1:
                 print(
-                    f"[analyze-video] whisper HTTP {exc.code}, retrying in {delay:.1f}s "
+                    f"[review-master] whisper HTTP {exc.code}, retrying in {delay:.1f}s "
                     f"(attempt {attempt + 2}/{MAX_ATTEMPTS})",
                     file=sys.stderr,
                 )
@@ -272,7 +272,7 @@ def _post_whisper(endpoint: str, api_key: str, model: str, audio_path: Path) -> 
             if attempt < MAX_ATTEMPTS - 1:
                 delay = RETRY_BASE_DELAY * (attempt + 1)
                 print(
-                    f"[analyze-video] whisper network error ({type(exc).__name__}: {exc}), "
+                    f"[review-master] whisper network error ({type(exc).__name__}: {exc}), "
                     f"retrying in {delay:.1f}s (attempt {attempt + 2}/{MAX_ATTEMPTS})",
                     file=sys.stderr,
                 )
@@ -401,7 +401,7 @@ def transcribe_video(
             cached = _cache_utils.read_transcript(signature)
             if cached:
                 print(
-                    f"[analyze-video] reusing cached {backend} transcript "
+                    f"[review-master] reusing cached {backend} transcript "
                     f"({len(cached)} segments); skipping audio extraction and upload",
                     file=sys.stderr,
                 )
@@ -410,7 +410,7 @@ def transcribe_video(
     if audio_out.exists() and audio_out.stat().st_size > 0:
         _check_audio_size(audio_out)
         print(
-            f"[analyze-video] reusing existing audio: {audio_out.name} "
+            f"[review-master] reusing existing audio: {audio_out.name} "
             f"({audio_out.stat().st_size / 1024:.0f} kB)",
             file=sys.stderr,
         )
@@ -426,7 +426,7 @@ def transcribe_video(
         else:
             range_label = ""
         print(
-            f"[analyze-video] extracting audio{range_label} for Whisper ({backend})...",
+            f"[review-master] extracting audio{range_label} for Whisper ({backend})...",
             file=sys.stderr,
         )
         audio_path = extract_audio(
@@ -437,7 +437,7 @@ def transcribe_video(
         )
         size_kb = audio_path.stat().st_size / 1024
         print(
-            f"[analyze-video] audio: {size_kb:.0f} kB, uploading to {backend} Whisper...",
+            f"[review-master] audio: {size_kb:.0f} kB, uploading to {backend} Whisper...",
             file=sys.stderr,
         )
 
@@ -447,7 +447,7 @@ def transcribe_video(
         _cache_utils.write_transcript(signature, segments)
 
     print(
-        f"[analyze-video] transcribed {len(segments)} segments via {backend}",
+        f"[review-master] transcribed {len(segments)} segments via {backend}",
         file=sys.stderr,
     )
     return segments, backend

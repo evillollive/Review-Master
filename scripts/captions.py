@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Download caption/subtitle files for video URLs, or make them for local files.
 
-Standalone mode of the analyze-video skill: no video download, no frames, no
+Standalone mode of the review-master skill: no video download, no frames, no
 Word document. URLs need only yt-dlp. A local video file uses the subtitle
 files next to it (.srt or .vtt); when it has none, it is transcribed with
 Whisper (Groq or OpenAI) if an API key is configured, which uploads its audio.

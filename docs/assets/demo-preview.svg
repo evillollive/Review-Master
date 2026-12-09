@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
-  <title id="title">analyze-video preview</title>
+  <title id="title">Review-Master preview</title>
   <desc id="desc">A stylized preview showing a video contact sheet next to a generated Word report with screenshots and timestamped analysis.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -17,7 +17,7 @@
 
   <rect width="1200" height="675" fill="url(#bg)"/>
 
-  <text x="64" y="76" fill="#ffffff" font-family="Arial, sans-serif" font-size="36" font-weight="700">/analyze-video</text>
+  <text x="64" y="76" fill="#ffffff" font-family="Arial, sans-serif" font-size="36" font-weight="700">/review-master</text>
   <text x="64" y="116" fill="#bfdbfe" font-family="Arial, sans-serif" font-size="22">Paste a video link. Get a timestamped Word report with screenshots.</text>
 
   <g filter="url(#shadow)">

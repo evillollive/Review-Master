@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Download-cache location and maintenance for the analyze-video skill.
+"""Download-cache location and maintenance for the review-master skill.
 
 The pipeline caches each downloaded source video under
-`~/.cache/analyze-video/downloads/<sha256(url)[:16]>/` and reuses it across runs.
+`~/.cache/review-master/downloads/<sha256(url)[:16]>/` and reuses it across runs.
 Left unmanaged that grows without bound (full-size videos), so this module adds
 age- and size-based eviction plus a manual clear.
 
-It also caches Whisper transcripts under `~/.cache/analyze-video/transcripts/`.
+It also caches Whisper transcripts under `~/.cache/review-master/transcripts/`.
 Transcription is the single most expensive non-download step (a full-video audio
 decode, an upload, and a paid API call), and the pipeline's documented recovery
 path is "re-run the exact same command". Without a cache every such re-run pays
@@ -34,7 +34,7 @@ import time
 from pathlib import Path
 
 
-CACHE_ROOT = Path.home() / ".cache" / "analyze-video"
+from paths import CACHE_ROOT  # noqa: E402
 DOWNLOADS_DIR = CACHE_ROOT / "downloads"
 TRANSCRIPTS_DIR = CACHE_ROOT / "transcripts"
 

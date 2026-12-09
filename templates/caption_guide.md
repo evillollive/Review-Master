@@ -1,4 +1,4 @@
-# Caption guide for /analyze-video
+# Caption guide for /review-master
 
 A good caption is concrete and adds something the image alone doesn't show. Two patterns:
 

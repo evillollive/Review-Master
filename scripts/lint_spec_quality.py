@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Quality linter for analyze-video spec.json content."""
+"""Quality linter for review-master spec.json content."""
 from __future__ import annotations
 
 import argparse
@@ -64,7 +64,7 @@ def lint_spec(spec: dict) -> tuple[list[str], list[str]]:
 def main() -> int:
     ap = argparse.ArgumentParser(
         prog="lint_spec_quality",
-        description="Lint content quality and structure in analyze-video spec JSON.",
+        description="Lint content quality and structure in review-master spec JSON.",
     )
     ap.add_argument("--spec", required=True, help="Absolute path to spec.json")
     args = ap.parse_args()

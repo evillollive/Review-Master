@@ -25,5 +25,5 @@ node_modules/
 .pytest_cache/
 .coverage
 
-# packaged skill files (build output; releases attach dist/analyze-video.skill)
+# packaged skill files (build output; releases attach dist/review-master.skill)
 *.skill
