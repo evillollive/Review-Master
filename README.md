@@ -6,30 +6,42 @@
 [![GitHub release](https://img.shields.io/github/v/release/evillollive/Review-Master)](https://github.com/evillollive/Review-Master/releases)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 
-**Paste a video link. Get a timestamped Word report with screenshots, captions, and concrete visual analysis.**
+**One skill for reviewing films and videos: captions, downloads, video reports, filmmaker breakdowns and full story analyses.**
 
-`/review-master` is a skill for any AI coding agent that can run shell commands (Claude Code, Codex, and others). It turns YouTube, Vimeo, TikTok, X, Twitch, and local videos into polished `.docx` reports. It uses [yt-dlp](https://github.com/yt-dlp/yt-dlp), ffmpeg, contact sheets, optional Whisper transcription, and a guarded, token-efficient frame-selection workflow. Need only the subtitles? It can also download SRT, VTT, or plain-text captions without the report, or save a verified best-quality copy of the video or just its audio.
+Review-Master is a skill for Claude and any AI agent that can run shell commands (Claude Code, Codex, and others). Its jobs are called **reels**. Ask for what you want and it loads the right one; type **Review-Master reels** to see the menu. It uses [yt-dlp](https://github.com/yt-dlp/yt-dlp), ffmpeg, contact sheets and optional Whisper transcription for video, and web research with an independent reviewer for story analysis.
 
 **[Install in 60 seconds](#install-in-60-seconds)** in the Claude app, Claude Code, Codex, or any agent that loads skills from a folder.
 
 ![Preview of review-master contact sheet and generated report](docs/assets/demo-preview.svg)
 
+## The reels
+
+| Reel | What it makes |
+| --- | --- |
+| **Captions** | Subtitles or a transcript of a video or local file (SRT, VTT, text), with no report. |
+| **Download** | A verified best-quality copy of a video, or just its audio, with no re-encoding. |
+| **Analysis** | A report on one or more videos with timestamped screenshots: general, content summary or reference review. |
+| **Breakdown** | A filmmaker's breakdown of how a video was made, or a playbook drawn from several videos (storytelling, shot list with example frames, interview style, length and pattern). |
+| **Plot** | A full story analysis of a film, book or series: characters, structure, ending, themes, production, the source and how it differs, reception, and what an adapter has to work with. Researched from sources, written by one agent and checked claim by claim by another. |
+| **Output** | Delivers any of the above: Markdown by default, Word, PDF or an Open Filmmaker Toolkit project on request, and several documents combined into one with a linked contents page. |
+
+The first time you use it, the skill shows the menu once; after that a clear request goes straight to its reel.
+
 ## Why people use it
 
-- **Video to report:** drop in a URL or local file and get a structured Word document.
-- **Screenshots included:** reports embed selected frames with descriptive captions, one per row or two-up side by side.
-- **Timestamped analysis:** transcript evidence and visuals are organized by time range.
+- **Video to report:** drop in a URL or local file and get a structured document with frames and timestamped analysis.
+- **Story analyses you can check:** every Plot Reel claim is cited to a numbered source, quotes are short and verbatim, and an independent reviewer checks at least 25 claims before you see it. A built-in lint enforces the template and the style rules (no box office figures, no adaptation choices, no filler).
+- **Several titles at once:** batch mode runs one writer and one reviewer per title in parallel, and "find kin" suggests related works from the analyses you already have.
 - **Best-quality copies:** save a verified local copy as MKV or edit-friendly MP4, or just the original audio track, with no re-encoding. Picks YouTube's higher-bitrate Premium stream when one is offered, and checks free space first.
-- **Saved defaults:** remember your usual answers (frame counts, save folder, PDF, appendices, download format) and confirm them in one question.
-- **Open Filmmaker Toolkit export:** optionally package timestamped analysis and frame references as an `.oft.json` project.
+- **Saved defaults:** remember your usual answers (frame counts, save folders, formats) and confirm them in one question.
 - **Token efficient:** contact sheets let the AI scan the whole video before reading only the important frames.
 - **Long-video ready:** runs can resume, reuse extracted frames, reuse cached downloads, and emit progress files.
 - **Accessible output:** embedded frames and contact sheets carry required alt text for screen readers.
 - **Privacy-aware:** video processing is local; audio only leaves the machine if optional Whisper fallback is enabled.
 
-Each document is named after the video plus the word `analysis` (for example `how-to-bake-bread-analysis.docx`) and records the exact source link or file path it analyzed. Before building, the skill asks whether you want contact sheets and the full transcript appended inside the document, kept as standalone files next to it, and whether you want a PDF alongside the `.docx`.
+Each video document is named after the video plus the word `analysis` (for example `how-to-bake-bread-analysis.md`) and records the exact source link or file path it analyzed. Story analyses are named `Plot_Reel_<Title>.md`.
 
-## How it works
+## How the Analysis Reel works
 
 1. **Download or resolve** the source video with yt-dlp or a local path.
 2. **Fetch captions** when available, or optionally transcribe audio with Whisper.
@@ -38,9 +50,17 @@ Each document is named after the video plus the word `analysis` (for example `ho
 5. **Select representative frames** with timestamps and chunk awareness.
 6. **Validate the docx spec** so stale frame/contact-sheet paths fail before build.
 7. **Write the analysis** from visuals plus transcript evidence.
-8. **Export a `.docx`** with embedded frames, captions, source metadata, and optional appendices/PDF.
+8. **Deliver** as Markdown with the frames beside it, or as a `.docx` with embedded frames, captions, source metadata, and optional appendices and PDF.
 
 One video or a whole batch works. Long videos are automatically chunked so the workflow stays manageable.
+
+## How the Plot Reel works
+
+1. **Inputs:** the title, which version (novel, film, remake), anything you have (a copy, a transcript link, video reviews), and where to save.
+2. **Sources:** a dialogue source where one exists, scene-by-scene essays, reference pages, reviews old and new, and video essays through the Captions Reel. Pages are read in full where possible, and the source list records which were read only through a summary.
+3. **Write** to a fixed template, citing as it goes, then run `scripts/lint_plot.py`.
+4. **Review:** a separate agent checks claims, quotes, paraphrase, style and depth against the sources and writes numbered ERROR, FIX and SUGGEST findings. The writer fixes them with a change log, and a second check confirms the fixes landed.
+5. **Deliver** through the Output Reel. The error checklist in `references/plot-review.md` grows with each new kind of mistake a reviewer finds.
 
 ## Use it from any MCP client (experimental)
 
@@ -176,12 +196,32 @@ Just look at the 2:30 to 3:15 section of this clip.
 Save just the audio from this video to my Downloads folder.
 ```
 
+```text
+Write a full story analysis of Vertigo (1958), with the novel it came from.
+```
+
+```text
+Make a shooting playbook from these four videos.
+```
+
+```text
+Review-Master reels
+```
+
 ## What's in the box
 
 ```text
 Review-Master/
-├── SKILL.md                     # Core instructions an agent follows
+├── SKILL.md                     # Router: the menu, choosing a reel, setup
+├── reels/                       # One file per job, loaded only when needed
+│   ├── captions.md · download.md · analysis.md
+│   ├── breakdown.md             # Per-video breakdown and multi-video playbook
+│   ├── plot.md                  # Story analysis: sources, write, review, batch, find kin
+│   └── output.md                # Formats, combining documents, delivery
 ├── references/                  # Detail the agent reads only when needed
+│   ├── setup.md                 # Video tool preflight
+│   ├── plot-template.md         # Plot Reel structure and fixed rules
+│   ├── plot-review.md           # Writer brief, error checklist, reviewer brief
 │   ├── downloads.md             # Best-copy mode, caption options, download failures
 │   ├── environments.md          # Time limits, sandboxes, synced folders, Windows
 │   ├── docx-spec.md             # Full document spec, appendices, PDF, cleanup
@@ -207,7 +247,12 @@ Review-Master/
 │   ├── env_utils.py             # Shared config reader
 │   ├── setup.py                 # First-run installer and preflight checks
 │   ├── host_env.py              # Host fingerprint and setup state helpers
-│   ├── build-docx.js            # Word document renderer
+│   ├── build-docx.js            # Word document renderer (from a spec or from Markdown)
+│   ├── markdown-docx.js         # Markdown to Word: headings, tables, links, images
+│   ├── spec_to_md.py            # Renders a report spec as Markdown with its frames
+│   ├── combine_md.py            # Combines documents with a linked contents page
+│   ├── lint_plot.py             # Plot Reel template and style checks
+│   ├── paths.py                 # Config and cache folders (moves old analyze-video ones)
 │   ├── export_oft.py            # Open Filmmaker Toolkit project exporter
 │   ├── mcp_server.py            # Optional MCP server (prepare, captions, validate, get_image)
 │   ├── select_frames.py         # Picks frames: even coverage without look-alikes, or by tile number

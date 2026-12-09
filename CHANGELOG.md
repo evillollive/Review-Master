@@ -1,10 +1,24 @@
 # Changelog
 
-All notable changes to `/analyze-video` are documented here.
+All notable changes to Review-Master (called `/analyze-video` before 2.0.0) are documented here.
 
-## [Unreleased]
+## [2.0.0] - 2026-12-09
+
+The skill is now **Review-Master**, and its jobs are **reels**: Captions, Download, Analysis, Breakdown, Plot and Output. A short router loads only the reel a request needs. Two reels are new: the Plot Reel writes full story analyses checked by an independent reviewer, and the Breakdown Reel turns one or several videos into a filmmaker's breakdown or playbook. Every reel now delivers Markdown by default, with Word, PDF and the Open Filmmaker Toolkit offered.
+
+### Changed
+- **Renamed** from analyze-video to review-master: the skill, the plugin and marketplace entries, the slash command (`/review-master`), the packaged file (`dist/review-master.skill`) and the repository (`evillollive/Review-Master`; GitHub redirects the old address).
+- **Settings and caches moved** to `~/.config/review-master` and `~/.cache/review-master`. The old `analyze-video` folders are moved automatically the first time the skill runs. Environment variables keep their `ANALYZE_VIDEO_` names.
+- **SKILL.md is a router.** It shows a menu of the reels on first use (tracked in saved defaults), then sends a clear request straight to its reel. The setup preflight moved to `references/setup.md` and runs only for reels that need the video tools.
+- **Markdown by default.** Reports render from the same spec to Markdown with their frames beside the file (`scripts/spec_to_md.py`). Word is built only when asked.
 
 ### Added
+- **Plot Reel** (`reels/plot.md`): a full story analysis of a film, book or series, from a fixed template (`references/plot-template.md`). One agent writes from sources; a separate agent checks at least 25 claims, every quote, close paraphrase, style and depth, and writes ERROR, FIX and SUGGEST findings; the writer fixes them with a change log; a second check confirms the fixes. Batch mode runs several titles in parallel, and "find kin" suggests related works from finished analyses.
+- **Plot Reel checklist** (`references/plot-review.md`), built from the pilot review and a seven-title test run: false open questions, misattribution, negative claims not checked against every source, bylines lost by summary tools, box office by euphemism, screenplay drafts stated as on-screen fact and more. It also sets a reading order for pages (raw page, browser, summary tool) and per-title working folders for batch runs. In the test run, first reviews found 4 to 10 errors per analysis, against 17 on the pilot.
+- **`scripts/lint_plot.py`** checks a story analysis: sections and their order, the character table, the structure diagram, works cited, dashes, quote length and count per source, box office figures and euphemisms, filler phrases, word count and file name.
+- **Breakdown Reel** (`reels/breakdown.md`): a filmmaker's breakdown of one video, or a playbook from several: who it is for, a starter shot list with two proposed example frames per shot type for the user to confirm, then storytelling, shot list, interview style, and length and pattern.
+- **Output Reel** (`reels/output.md`): one place for formats, save folders, cleanup of working files and the delivery message.
+- **Combined documents:** `scripts/combine_md.py` joins several Markdown documents into chapters with a linked contents list, and `build-docx.js` can now build Word from Markdown (headings, tables, links, lists, code blocks and images), with a page break before each chapter.
 - **Icon.** A reel of amber frames around a play button, a nod to View-Master reels. `.claude-plugin/icon.png` (1024 px) is the plugin icon that Claude Code and plugin directories show, `docs/assets/icon.svg` is the source, and the README shows it in its header.
 
 ## [1.14.1] - 2026-12-01
