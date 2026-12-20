@@ -1,7 +1,7 @@
 {
   "name": "Review-Master",
   "metadata": {
-    "description": "Paste a video link and get a timestamped Word report with screenshots, captions, and concrete visual analysis, or just download its subtitles."
+    "description": "One skill for reviewing films and videos: captions, downloads, video reports with screenshots, filmmaker breakdowns, and cited story analyses."
   },
   "owner": {
     "name": "evillollive"
@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "review-master",
-      "description": "Turn one or more video URLs or local files into a polished Word document with selected screenshots, captions, and timestamped analysis. Can also download caption/subtitle files (SRT, VTT, TXT) on their own.",
+      "description": "One skill for reviewing films and videos: captions, downloads, video reports with screenshots, filmmaker breakdowns, and cited story analyses.",
       "author": {
         "name": "evillollive"
       },

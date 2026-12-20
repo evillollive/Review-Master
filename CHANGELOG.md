@@ -4,6 +4,18 @@ All notable changes to Review-Master (called `/analyze-video` before 2.0.0) are 
 
 ## [Unreleased]
 
+### Added
+- **A sample output:** `examples/Plot_Reel_Vertigo.md`, a full Plot Reel analysis, linked from a new "See what you get" section near the top of the README.
+- **One-line install for other agents:** `npx skills add evillollive/review-master` (Codex, Cursor, Gemini CLI and others), in the README.
+
+### Changed
+- **Current pitch everywhere:** the plugin and marketplace descriptions, the slash command description and `docs/SHARING.md` no longer describe the 1.x Word report. `docs/SHARING.md` now lists where to submit the skill.
+- **Ready for Anthropic's plugin directory:** `.gitattributes` is gone, because the directory stops validation on `export-ignore`. `scripts/build-skill.sh` now strips the dev, docs, test and example files from the `.skill` bundle itself, so the bundle holds the same files as before. Claude Code plugin installs now include those files too.
+- **Hook path quoted:** the SessionStart hook quotes `${CLAUDE_PLUGIN_ROOT}`, so it works from a folder with a space in its name.
+- **`plugin.json` version** set to 2.0.1 to match the latest release.
+
+## [2.0.1] - 2026-12-20
+
 ### Changed
 - **README rewritten around the reels:** a reels table, examples for every reel, what each reel needs, and a section per reel (Captions, Download, Analysis, Breakdown, Plot, Output). The video pipeline's caching, long-video and download-sizing details and the MCP server moved to `docs/VIDEO-PIPELINE.md`.
 

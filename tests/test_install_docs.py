@@ -38,3 +38,30 @@ def test_readme_jump_link_target_exists():
     assert "(#install-in-60-seconds)" in readme
     assert "\n## Install in 60 seconds\n" in readme
     assert "\n### When a site blocks the download\n" in readme
+
+
+def test_readme_lists_skills_cli_install():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "npx skills add evillollive/review-master" in readme
+
+
+def test_readme_sample_link_exists():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "](examples/Plot_Reel_Vertigo.md)" in readme
+    assert (ROOT / "examples" / "Plot_Reel_Vertigo.md").is_file()
+
+
+def test_no_export_ignore_for_plugin_directory():
+    # Anthropic's plugin directory stops validation on export-ignore or
+    # export-subst in any .gitattributes; build-skill.sh strips files instead.
+    for path in ROOT.rglob(".gitattributes"):
+        if ".git" in path.relative_to(ROOT).parts[:-1]:
+            continue
+        text = path.read_text(encoding="utf-8")
+        assert "export-ignore" not in text and "export-subst" not in text, path
+
+
+def test_manifests_describe_current_skill():
+    for name in ("plugin.json", "marketplace.json"):
+        text = (ROOT / ".claude-plugin" / name).read_text(encoding="utf-8")
+        assert "Word" not in text, f"{name} still describes the 1.x Word report"

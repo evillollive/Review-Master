@@ -1,12 +1,23 @@
 {
   "name": "review-master",
-  "version": "2.0.0",
-  "description": "Analyze one or more videos (URLs or local files) and produce a Word document with embedded frames and a timestamp-based written analysis.",
+  "version": "2.0.1",
+  "description": "One skill for reviewing films and videos: captions, downloads, video reports with screenshots, filmmaker breakdowns, and cited story analyses.",
   "author": {
     "name": "evillollive"
   },
   "homepage": "https://github.com/evillollive/Review-Master",
   "repository": "https://github.com/evillollive/Review-Master",
   "license": "AGPL-3.0",
-  "keywords": ["video", "analysis", "docx", "document", "frames", "report", "word"]
+  "keywords": [
+    "video",
+    "film",
+    "captions",
+    "subtitles",
+    "transcript",
+    "download",
+    "video-analysis",
+    "story-analysis",
+    "screenshots",
+    "report"
+  ]
 }

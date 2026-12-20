@@ -25,6 +25,14 @@ Review-Master is a skill for Claude and any AI agent that can run shell commands
 
 The first time you use it, the skill shows the menu once. After that a clear request goes straight to its reel, and a bare link with no job gets the menu so it never guesses.
 
+## See what you get
+
+A full Plot Reel analysis, unedited: [**Vertigo (1958)**](examples/Plot_Reel_Vertigo.md), about 6,000 words with 25 cited sources, covering characters, structure, themes, production, the source novel, and reception. It opens:
+
+> *Vertigo* is an American psychological thriller produced and directed by Alfred Hitchcock for Paramount, from a screenplay by Alec Coppel and Samuel A. Taylor based on *D'entre les morts* (1954), a French novel by Pierre Boileau and Thomas Narcejac [1].
+
+For the Analysis Reel, see the [contact sheet and report preview](#analysis-reel).
+
 ## Try it
 
 ```text
@@ -93,6 +101,12 @@ On older versions, add the marketplace first, then install:
 To get new releases later, run `/plugin marketplace update Review-Master`.
 
 ### Codex and other agents
+
+One command for Codex, Cursor, Gemini CLI and other agents that read skills, using the [skills](https://skills.sh) installer (needs Node.js):
+
+```bash
+npx skills add evillollive/review-master
+```
 
 The `.skill` file from the [latest release](https://github.com/evillollive/Review-Master/releases/latest) is a zip of the skill folder, so any agent that loads skills from a folder can use the unzipped `review-master/` directly. Or run it from a clone of this repository (Codex reads the plugin files here):
 
