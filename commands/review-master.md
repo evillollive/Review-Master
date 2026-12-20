@@ -1,5 +1,5 @@
 ---
-description: Review-Master, a skill with reels for video and story work. Captions, downloads, Word reports on videos, breakdowns of how a video was made, and full story analyses of a film, book or series. Type /review-master reels to see the menu.
+description: Review-Master, a skill with reels for video and story work. Captions, downloads, reports on videos, breakdowns of how a video was made, and full story analyses of a film, book or series. Type /review-master reels to see the menu.
 allowed-tools: [Bash, Read, Write, AskUserQuestion]
 ---
 

@@ -4,8 +4,9 @@
 #
 # Produces dist/review-master.skill, a zip with a single top-level
 # `review-master/` directory containing SKILL.md and the scripts/ runtime.
-# claude.ai's skill upload has a 200-file cap; `export-ignore` in
-# .gitattributes + the zip -d strips below keep the bundle lean.
+# claude.ai's skill upload has a 200-file cap; the zip -d strips below keep
+# the bundle lean. (They live here, not in .gitattributes export-ignore,
+# because Anthropic's plugin directory refuses repositories that use it.)
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -20,12 +21,16 @@ mkdir -p dist
 OUT="dist/review-master.skill"
 git archive --format=zip --prefix=review-master/ --output="$OUT" HEAD
 
-# claude.ai's .skill bundle needs only SKILL.md + scripts/ runtime. Claude Code
-# needs hooks/, commands/, and .claude-plugin/ in the git archive (that's why
-# they are NOT in .gitattributes export-ignore), but the .skill bundle should
-# strip them to keep a single canonical SKILL.md and stay well under the
-# 200-file cap.
+# claude.ai's .skill bundle needs only SKILL.md and the runtime files. Strip
+# dev, docs, test and example files, plus the Claude Code plugin parts
+# (hooks/, commands/, .claude-plugin/), to keep a single canonical SKILL.md
+# and stay well under the 200-file cap.
 zip -d "$OUT" \
+  "review-master/tests/*" \
+  "review-master/docs/*" \
+  "review-master/examples/*" \
+  "review-master/.github/*" \
+  "review-master/.gitignore" \
   "review-master/hooks/*" \
   "review-master/commands/*" \
   "review-master/.claude-plugin/*" \
@@ -37,7 +42,7 @@ SIZE=$(du -h "$OUT" | cut -f1)
 
 if [ "$COUNT" -gt 200 ]; then
   echo "error: $COUNT files in zip, claude.ai's cap is 200" >&2
-  echo "       check .gitattributes export-ignore entries and this script's zip -d excludes" >&2
+  echo "       check this script's zip -d excludes" >&2
   exit 1
 fi
 

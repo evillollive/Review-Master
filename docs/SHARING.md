@@ -1,106 +1,49 @@
-# Sharing /review-master
+# Sharing Review-Master
 
-Use this page as the launch checklist and copy bank for sharing `/review-master` broadly.
+The launch checklist and copy bank for sharing Review-Master.
 
 ## Positioning
 
-**One-liner:** Paste a video link and get a timestamped Word report with screenshots.
+**One-liner:** One skill for reviewing films and videos: captions, downloads, video reports with screenshots, filmmaker breakdowns, and cited story analyses.
 
-**Short pitch:** Review-Master is a skill for Claude and other AI agents for reviewing films and videos. Its reels download captions or a best-quality copy, turn YouTube, Vimeo, TikTok, X, Twitch or local videos into timestamped reports with screenshots, build filmmaker breakdowns and playbooks, and write full story analyses checked claim by claim by an independent reviewer. Markdown by default, Word and PDF on request.
+**Short (10 words):** Captions, downloads, video reports, and cited story analyses for agents.
 
 **Best audience:**
-- researchers summarizing long videos
-- teams documenting demos, webinars, talks, or product walkthroughs
-- creators turning videos into written deliverables
-- AI-agent users looking for a practical multimodal workflow
-- Claude Code users looking for skills/plugins
+- filmmakers, editors and producers reviewing footage or researching a story
+- writers and students analyzing a film, book or series
+- researchers and teams turning long videos into written notes
+- Claude, Claude Code and Codex users looking for skills
 
-## Launch checklist
+## Repository checklist
 
-### Repository
+- [x] README opening: one-line pitch, install link, the reels table.
+- [x] A sample output in the repository ([examples/](../examples/)).
+- [x] `npx skills add evillollive/review-master` install line (lists the skill on skills.sh as people install it).
+- [x] Keep the latest `review-master.skill` attached to the newest GitHub release.
+- [x] No `export-ignore` in `.gitattributes`: Anthropic's plugin directory stops validation on it. The `.skill` build strips dev files in `scripts/build-skill.sh` instead.
+- [ ] GitHub About line matches the one-liner above, with the `agent-skill` topic.
+- [ ] A 60 to 90 second demo video, from a video you own or a public-domain one.
 
-- [ ] Keep the README opening concise: one-line value prop, install link, the reels table.
-- [ ] Keep the latest `.skill` artifact attached to the newest GitHub release.
-- [ ] Add or confirm GitHub topics:
-  - `claude-code`
-  - `claude-skill`
-  - `video-analysis`
-  - `youtube-analysis`
-  - `yt-dlp`
-  - `whisper`
-  - `docx`
-  - `ai-agents`
-  - `multimodal`
-  - `ffmpeg`
-- [ ] Add a real demo recording when available. The README currently uses a lightweight SVG preview so the repo stays small.
-- [ ] Add a sample generated `.docx` or PDF as a release asset when you have a public-domain or self-owned demo video.
+## Where to list it
 
-### Demo assets
+| Where | How |
+| --- | --- |
+| [Anthropic's plugin directory](https://claude.ai/directory/manage) | Submit the repository from the developer portal (paid plan). Reviewed, then listed in claude.ai, Cowork and Claude Code. Run `claude plugin validate .` first. |
+| skills.sh | Automatic from `npx skills add` installs. |
+| skillsmp.com, claudemarketplaces.com, claude-plugins.dev, claudepluginhub.com | Crawl public GitHub repositories with a SKILL.md and skill topics. |
+| claudeskills.info, skillsdirectory.com, lobehub.com/skills, smithery.ai | Free submission forms. |
+| [awesome-claude-code](https://github.com/hesreallyhim/awesome-claude-code) | Issue form on the web page only, one resource at a time; 14+ days old with ongoing work, or 100 stars. |
+| [awesome-claude-skills](https://github.com/travisvn/awesome-claude-skills) | Pull request; closed automatically under 10 stars. |
+| [awesome-agent-skills](https://github.com/VoltAgent/awesome-agent-skills) | Pull request; needs real community usage and a description of 10 words or fewer. |
 
-Minimum viable demo:
+Communities: r/ClaudeAI and r/ClaudeCode, Show HN, LinkedIn. Most film subreddits ban self-promotion, so read each one's rules first.
 
-1. Show a video URL/local path.
-2. Show `process.py` producing `manifest_lite.json`.
-3. Show a contact sheet.
-4. Show selected frames.
-5. Show the generated Word report.
+## Copy
 
-Suggested demo script:
+### Short post
 
 ```text
-I paste a video link into Claude Code and ask for a report.
-The skill downloads the video locally, grabs captions or uses Whisper, extracts frames, and creates a contact sheet.
-Claude scans the contact sheet instead of reading every frame, picks the most useful screenshots, and writes a timestamped analysis.
-The final output is a Word document with screenshots, captions, and concrete observations.
-```
-
-Recording tips:
-
-- Keep it under 90 seconds.
-- Use a video you own or a public-domain sample.
-- Blur or avoid API keys, local usernames, private URLs, and cookies.
-- Show the final `.docx` first or last; it is the payoff.
-
-### Places to share
-
-- GitHub topics and README
-- Claude Code / Claude skills communities
-- Awesome Claude Code or AI-agent lists
-- Hacker News "Show HN"
-- LinkedIn/X demo thread
-- Reddit communities where it is relevant and allowed:
-  - r/ClaudeAI
-  - r/LocalLLaMA
-  - r/youtubedl
-  - r/artificial
-- Product Hunt, if there is a polished landing page or demo video
-
-## Copy/paste posts
-
-### Short social post
-
-```text
-I built /review-master, a Claude Code skill that turns a video link into a timestamped Word report with screenshots.
-
-It uses yt-dlp + ffmpeg locally, scans contact sheets to save tokens, uses captions or optional Whisper, and exports a polished .docx.
-
-Repo + release:
-https://github.com/evillollive/Review-Master
-```
-
-### Technical post
-
-```text
-New Claude Code skill: /review-master
-
-Paste a YouTube/Vimeo/TikTok/X/Twitch/local video and get a Word report with:
-- selected screenshots
-- timestamped sections
-- transcript-aware analysis when captions or Whisper are available
-- contact sheets to avoid reading every frame
-- local-first processing
-
-The interesting bit is token control: the skill tiles extracted frames into contact sheets, has the model inspect those cheaply, then reads only the selected full-res frames for the final report.
+Review-Master is a free skill for Claude and other AI agents. Like a View-Master, it holds one reel at a time, and each reel does one job: captions, a copy of a video or its audio, a written report with timestamped screenshots, a filmmaker's breakdown of how a video was made, or a full story analysis of a film, book, or series.
 
 https://github.com/evillollive/Review-Master
 ```
@@ -108,13 +51,11 @@ https://github.com/evillollive/Review-Master
 ### Show HN draft
 
 ```text
-Show HN: A Claude Code skill that turns videos into Word reports
+Show HN: Review-Master, an open source skill for analyzing videos and stories with AI agents
 
-I built /review-master, a Claude Code skill for producing timestamped .docx reports from videos. It uses yt-dlp and ffmpeg locally, pulls captions when available, optionally falls back to Whisper, extracts frames, builds contact sheets to reduce image-token cost, and embeds selected screenshots in a Word document.
+It's a skill (a folder of instructions and scripts) that Claude Code, Codex, or the Claude app loads on demand. It downloads a video with yt-dlp, pulls captions or runs Whisper, and builds a contact sheet with ffmpeg, so the model scans one image instead of every frame before it picks screenshots and writes a timestamped report. The Plot Reel needs no video tools: it writes a cited story analysis of a film, book, or series, and a second agent checks each claim against the sources. Output is Markdown by default, with Word and PDF on request. AGPL-3.0.
 
-The goal is not just "summarize a video"; it is to create a useful written deliverable with visual evidence, timestamps, and frame captions.
-
-Repo: https://github.com/evillollive/Review-Master
+https://github.com/evillollive/Review-Master
 ```
 
 ## Trust and safety language
@@ -126,10 +67,3 @@ The skill processes video locally. Source video files and frames stay on your ma
 
 For blocked sites, the supported path is user-authorized access: if you can watch the video in your own browser, yt-dlp can optionally use your browser cookies with your explicit consent. The skill does not spoof watch sessions, forge tokens, or automate hidden playback to bypass bot detection.
 ```
-
-## Follow-up backlog
-
-- [ ] Record and add a real short demo video.
-- [ ] Add a sample generated `.docx` or PDF to the next release.
-- [ ] Submit PRs to relevant "awesome" lists.
-- [ ] Consider a small landing page if the project gets traction.
